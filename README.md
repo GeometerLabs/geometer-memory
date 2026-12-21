@@ -160,8 +160,12 @@ cargo run -p memory-verify -- --help
 | `crates/memory-query` | Unified 4-stage retrieval planner, Guarded Memory Blocks, hyperbolic/ETC hierarchy operators, and `MemoryEngine` |
 | `sdk/python` | Python SDK with `@db.guard(...)` decorator and local process lifecycle |
 | `sdk/typescript` | TypeScript / Node.js SDK with `db.guard(...)` wrapper |
+| `python/geomem` | Clean-room Python 3.12+ taxonomy compiler (Sarkar/Lorentz ETC), single-pass extractor, 5-tier grounder, structural validators, and migration importers (`geomem`) |
+| `scenarios/` | Headless zero-dependency Python 3 end-to-end verification suite (`run_scenarios.py`) covering poisoning, self-edit attacks, PPR isolation, bitemporal replay, erasure, and privacy-mode checks |
+| `bench/` | Reproducible benchmarks: `bench/db/scoped-read/` (SQLite WAL & PostgreSQL RLS scoped-read results) and `bench/memory/poison-suite/` (poisoning, multi-hop PPR, bitemporal & erasure suite) |
 | `examples/` | Runnable Python/TypeScript agents, MCP config, CSV/JSON fixtures, and tool-guard recipes |
 | `vectors/` | Shared cross-language golden vectors (`taxonomy-prefix/v1`, `vault-gtv1`, and signed receipts) |
+| `Dockerfile`, `action.yml`, `Makefile` | Reproducible non-root container build for `geometerdb`, composite GitHub Action for CI policy checks, and workspace task runner |
 
 ---
 
@@ -173,10 +177,18 @@ Run the full workspace test suite offline:
 CARGO_NET_OFFLINE=true cargo test --workspace
 ```
 
-Check open-source boundary hygiene:
+Check open-source boundary hygiene and offline benchmark fixture schema:
 
 ```sh
 ./scripts/check-open-source-boundary.sh
+python3 bench/memory/poison-suite/run_bench.py --validate-fixtures
+```
+
+Run workspace gates via `Makefile`, build the container via `Dockerfile`, or run disposable CI policy checks with `action.yml`:
+
+```sh
+make gates
+docker build -t geometer-memory .
 ```
 
 For controlled concurrency, erasure, and action-lifecycle exploration (`geo-search` / `geo-replay`), see [docs/EXPLORE_INTEGRATION.md](docs/EXPLORE_INTEGRATION.md).

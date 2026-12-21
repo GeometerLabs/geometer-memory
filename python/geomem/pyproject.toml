@@ -1,0 +1,47 @@
+# Purpose: Package metadata and permissive-only dependency manifest for geomem.
+# Architectural layer: python/geomem (ADR 0001 clean-room Python worker).
+# Created: 2026-12-07.
+
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geomem"
+version = "0.1.0"
+description = "Optional Python 3.12+ taxonomy compiler, single-pass extractor, 5-tier grounder, and migration importers for Geometer Memory"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=1.24.0",
+    "pyarrow>=14.0.0",
+    "xxhash>=3.0.0",
+]
+
+[project.optional-dependencies]
+docs = [
+    "pypdfium2>=4.0.0",
+    "pypdf>=4.0.0",
+    "python-docx>=1.1.0",
+    "beautifulsoup4>=4.12.0",
+]
+rdf = [
+    "pyoxigraph>=0.4.0",
+]
+importers = [
+    "psycopg>=3.1.0",
+    "pymysql>=1.1.0",
+]
+onnx = [
+    "onnxruntime>=1.19.0",
+]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
