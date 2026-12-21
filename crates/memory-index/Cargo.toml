@@ -1,0 +1,28 @@
+# Purpose: Crate manifest for `memory-index` (proprietary RLNG graph index & filter-aware traversal layered over open `geometerdb-index` BM25/AliasFst/ErasedSubjects).
+# Architectural layer: crates/memory-index (depends ONLY on `memory-core`, `memory-storage`, and `geometerdb-index`; zero SQL, server, tokio, or CLI; enforces tools/layercheck/rules.json).
+# Provenance: Ported from `semantic/index/crates/geometer-index/Cargo.toml` on 2026-12-07.
+
+[package]
+name = "memory-index"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "RLNG radial-layered navigable graph index and filter-aware hyperbolic traversal layered over open geometerdb-index BM25, AliasFst, and atomic ErasedSubjects."
+
+[dependencies]
+geometerdb-index = { workspace = true }
+memory-core = { workspace = true }
+memory-storage = { workspace = true }
+
+bitvec = { workspace = true }
+parking_lot = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

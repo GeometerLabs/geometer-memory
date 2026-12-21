@@ -1,0 +1,37 @@
+# Purpose: Crate manifest for the standalone Geometer Memory offline verifier (library + CLI + optional WASM).
+# Architectural layer: crates/memory-verify, standalone zero-dependency offline verifier, Apache-2.0 (ADR 0001).
+# Strict isolation: zero workspace crate deps and zero storage, SQL, async-runtime, network, clock, or OS-RNG deps.
+
+[package]
+name = "memory-verify"
+version.workspace = true
+edition.workspace = true
+license = "Apache-2.0"
+rust-version.workspace = true
+publish = false
+description = "Standalone offline verifier for Geometer Memory signed receipts, snapshot manifests, and erasure attestations (CLI + WASM)."
+
+[lib]
+name = "memory_verify"
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "memory-verify"
+path = "src/bin/memory-verify.rs"
+required-features = ["cli"]
+
+[features]
+default = ["cli"]
+cli = ["geometerdb-verify/cli"]
+wasm = ["dep:wasm-bindgen"]
+
+[dependencies]
+geometerdb-verify = { workspace = true }
+serde_json = { workspace = true }
+wasm-bindgen = { workspace = true, optional = true }
+
+[dev-dependencies]
+ed25519-dalek = { workspace = true }
+hex = { workspace = true }
+serde = { workspace = true }

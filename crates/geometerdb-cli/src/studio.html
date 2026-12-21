@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GeometerDB Studio</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-alt: #f0f2f5;
+      --border: #d8dee6;
+      --text: #141920;
+      --muted: #5a6575;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --green-bg: #dcfce7;
+      --green-fg: #166534;
+      --red-bg: #fee2e2;
+      --red-fg: #991b1b;
+      --amber-bg: #fef3c7;
+      --amber-fg: #92400e;
+      --blue-bg: #dbeafe;
+      --blue-fg: #1e40af;
+      --gray-bg: #e5e7eb;
+      --gray-fg: #374151;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0d1117;
+        --surface: #161b22;
+        --surface-alt: #1f2630;
+        --border: #30363d;
+        --text: #e6edf3;
+        --muted: #8b949e;
+        --accent: #58a6ff;
+        --accent-hover: #79b8ff;
+        --green-bg: #123624;
+        --green-fg: #7ee787;
+        --red-bg: #3c1618;
+        --red-fg: #ff7b72;
+        --amber-bg: #3b290b;
+        --amber-fg: #f2cc60;
+        --blue-bg: #132c4c;
+        --blue-fg: #79c0ff;
+        --gray-bg: #262c36;
+        --gray-fg: #c9d1d9;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-alt: #1f2630;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-hover: #79b8ff;
+      --green-bg: #123624;
+      --green-fg: #7ee787;
+      --red-bg: #3c1618;
+      --red-fg: #ff7b72;
+      --amber-bg: #3b290b;
+      --amber-fg: #f2cc60;
+      --blue-bg: #132c4c;
+      --blue-fg: #79c0ff;
+      --gray-bg: #262c36;
+      --gray-fg: #c9d1d9;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 550;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .badge.mono { font-family: var(--mono); font-size: 11.5px; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill-green { background: var(--green-bg); color: var(--green-fg); }
+    .pill-red { background: var(--red-bg); color: var(--red-fg); }
+    .pill-amber { background: var(--amber-bg); color: var(--amber-fg); }
+    .pill-blue { background: var(--blue-bg); color: var(--blue-fg); }
+    .pill-gray { background: var(--gray-bg); color: var(--gray-fg); }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 550;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+    button:hover { background: var(--surface-alt); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    button.primary:hover { background: var(--accent-hover); }
+    button.danger {
+      background: var(--red-bg);
+      color: var(--red-fg);
+      border-color: transparent;
+    }
+    button.success {
+      background: var(--green-bg);
+      color: var(--green-fg);
+      border-color: transparent;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 0 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      background: transparent;
+      padding: 11px 16px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .tab-btn:hover { background: transparent; color: var(--text); }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .toast {
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      display: none;
+    }
+    .toast.show { display: block; }
+    .toast.ok { border-color: var(--green-fg); background: var(--green-bg); color: var(--green-fg); }
+    .toast.err { border-color: var(--red-fg); background: var(--red-bg); color: var(--red-fg); }
+
+    .grid-2 { display:grid; gap:16px; margin-bottom:16px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .muted { color: var(--muted); font-size: 12.5px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 650;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    code, pre {
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    pre {
+      margin: 8px 0 0;
+      padding: 12px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      max-height: 360px;
+    }
+
+    .timeline {
+      list-style: none;
+      margin: 10px 0 0;
+      padding: 0;
+      border-left: 2px solid var(--border);
+      margin-left: 6px;
+    }
+    .timeline li {
+      position: relative;
+      padding: 6px 0 6px 16px;
+      font-size: 13px;
+    }
+    .timeline li::before {
+      content: "";
+      position: absolute;
+      left: -6px;
+      top: 12px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--surface);
+    }
+
+    .verify-banner {
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-weight: 650;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .verify-banner.pass { background: var(--green-bg); color: var(--green-fg); }
+    .verify-banner.fail { background: var(--red-bg); color: var(--red-fg); }
+
+    .check-list {
+      list-style: none;
+      padding: 0;
+      margin: 6px 0 12px;
+    }
+    .check-list li {
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+      font-family: var(--mono);
+    }
+    .check-list li:last-child { border-bottom: none; }
+
+    .empty {
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Studio layout */
+    :root { --accent: #a93900; --accent-hover: #802c00; --bg: #f6f7fa; --text: #11182a; --brand: #a93900; }
+    :root[data-theme="dark"] { --accent: #fc9b70; --accent-hover: #ffbb9c; --brand: #fc9b70; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) { --accent: #fc9b70; --accent-hover: #ffbb9c; --brand: #fc9b70; }
+    }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid #3f89e6; outline-offset: 3px; }
+    header { position: static; padding: 18px max(20px, calc((100% - 1180px) / 2)); }
+    .brand h1 { font-size: 20px; letter-spacing: -.04em; }
+    .brand svg { color: var(--brand); }
+    .badge { border: none; border-radius: 6px; }
+    .tabs { padding: 0 max(12px, calc((100% - 1180px) / 2)); }
+    .tab-btn { white-space: nowrap; padding: 14px 12px; font-size: 14px; }
+    .tab-btn small { margin-left: 5px; font-size: 12px; padding: 2px 6px; border-radius: 5px; color: var(--text); background: var(--surface-alt); }
+    main { max-width: 1220px; padding: 24px 20px 48px; }
+    h2, h3, p { margin: 0; }
+    .intro { margin: 0 0 22px; }
+    .intro h2 { font-size: clamp(24px, 4vw, 34px); letter-spacing: -.045em; line-height: 1.2; font-weight: 650; }
+    .intro p { color: var(--muted); margin-top: 8px; font-size: 15px; max-width: 82ch; }
+    .card { padding: clamp(16px, 2.4vw, 26px); border-radius: 14px; min-width: 0; }
+    .card h2, .card h3 { font-size: 17px; font-weight: 630; letter-spacing: -.015em; }
+    .grid-2 { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .grid-2 > .card { margin: 0; }
+    .card .grid-2 { margin: 16px 0; }
+    .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .row label { flex: 1 1 160px; }
+    .row button { align-self: end; }
+    label { font-size: 13px; min-width: 0; }
+    input[type=text], input[type=number], input[type=password], textarea, select {
+      font: inherit; font-size: 14px; color: var(--text); font-weight: 450; background: var(--bg);
+      padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; width: 100%;
+    }
+    textarea { font: 13px/1.5 var(--mono); }
+    input[type=radio], input[type=range] { accent-color: var(--accent); }
+    button { padding: 9px 14px; border-radius: 8px; min-height: 38px; }
+    button.primary { color: #fff; background: #a93900; border-color: #a93900; }
+    button.primary:hover { background: #872f00; border-color: #872f00; }
+    button:hover { border-color: var(--accent); }
+    code, .muted, td, li, .card-header > *, .badge { overflow-wrap: anywhere; }
+    th, td { padding: 12px; }
+    td { min-width: 9em; }
+    td button { text-align: left; font-size: 13px; font-family: inherit; color: var(--accent); }
+    details { margin: 12px 0 0; }
+    summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+    .pill { white-space: normal; }
+    .toast.show { position: sticky; top: 12px; z-index: 10; overflow-wrap:anywhere; }
+    .toast.err { border: 1px solid var(--red-fg); }
+    .login { max-width: 450px; margin: clamp(18px, 16vh, 220px) auto; padding: 20px; }
+    .login h1 { font-size: 24px; margin: 4px 0; letter-spacing: -.04em; }
+    .login p { color: var(--muted); margin-bottom: 16px; }
+    .login button { margin-top: 16px; width: 100%; }
+    #login-error { color: var(--red-fg); margin-top: 12px; }
+    .kicker { color: var(--accent); font-size: 13px; font-weight: 650; letter-spacing: .025em; margin-bottom: 16px; }
+    .kicker::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; background: currentColor; }
+    .play-grid { display: grid; grid-template-columns: 1.05fr 1fr; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: var(--surface); box-shadow: 0 12px 46px rgba(22,34,60,.045); }
+    .play-grid > * { padding: clamp(20px,3vw,36px); min-width: 0; }
+    .play-grid label, .play-grid legend { font-size: 14px; font-weight: 620; color: var(--text); }
+    #credit-amount { font-size: 22px; font-weight: 600; }
+    .play-grid fieldset { margin: 18px 0; padding: 0; border: 0; min-width: 0; }
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .options label { padding: 10px; border-radius: 9px; border: 1px solid var(--border); cursor: pointer; flex-direction: row; gap: 8px; align-items: center; }
+    .options input { margin: 0; }
+    .options small { display: block; font-weight: 450; font-size: 12px; color: var(--muted); }
+    .options label:hover { border-color: var(--accent); }
+    .options label:has(:checked) { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); box-shadow: inset 0 0 0 1px var(--accent); border-color: var(--accent); }
+    .play-grid button { min-height: 44px; font-size: 14px; }
+    .play-grid button.primary { flex: 1; }
+    .ledger { --signal: #cadbf4; display: flex; flex-direction: column; justify-content: space-between; background: radial-gradient(ellipse at 90% 5%, #26314c, transparent 70%), #101725; color: #f2f6ff; }
+    .ledger .kicker { color: #fdad7f; }
+    .ledger[data-mode="stop"] { --signal: #ff9fa3; }
+    .ledger[data-mode="pass"] { --signal: #83e4bc; }
+    .ledger[data-mode="review"] { --signal: #ffd783; }
+    .ledger h3 { font-size: clamp(26px, 3vw, 38px); color: var(--signal); font-weight: 635; letter-spacing: -.04em; line-height: 1.12; }
+    .ledger p { margin: 12px 0 20px; font-size: 15px; color: #dee6f4; }
+    .ledger dl { margin: 0 0 14px; }
+    .ledger dl div { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid #394458; padding: 11px 0; }
+    .ledger dt, .ledger small { color: #bbcade; }
+    .ledger dd { margin: 0; font-family: var(--mono); text-align: right; }
+    .ledger small { font-size: 13px; }
+    .ledger button { background: #f2f6ff; color: #101725; }
+    #sandbox-report { margin-top: 16px; }
+    .quick-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0; }
+    .quick-links button { flex: 1 1 190px; text-align:left; padding: 16px 18px; font-size: 15px; }
+    .quick-links span { display: block; font-weight: 450; margin-top: 5px; color: var(--muted); }
+    .revision { margin: 22px 0; }
+    .revision input { width: 100%; margin: 10px 0; }
+    #relations { margin-top: 18px; }
+    .tree { list-style: none; padding-left: 15px; margin: 0; }
+    .tree > li { padding: 8px 0 0 18px; border-left: 1px solid var(--border); position: relative; }
+    .tree > li::before { content: ""; width: 15px; border-top: 1px solid var(--border); position: absolute; left: 0; top: 22px; }
+    .tree details { margin-top: 0; }
+    .tree code { white-space: pre-wrap; }
+    .tree ul { padding-left: 8px; }
+    .diff { border: 1px solid var(--border); border-top: 3px solid var(--green-fg); padding: 14px; border-radius: 8px; min-width: 0; }
+    .diff.proposal { border-top-color: var(--amber-fg); }
+    .diff pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .review-card .actions { margin-top: 16px; }
+    .detail-paragraph { margin: 8px 0; font-size: 15px; }
+    .view-receipt { margin: 16px 0; }
+    @media (max-width: 880px) {
+      .play-grid, .grid-2 { grid-template-columns: minmax(0,1fr); }
+      .options small { display:none; }
+      .brand { gap: 6px; }
+      .brand h1 { font-size: 18px; }
+    }
+    @media (max-width: 540px) {
+      .tabs { flex-wrap: wrap; padding-inline: 6px; gap: 0; }
+      .tab-btn { padding: 8px 7px; font-size: 13px; }
+      .tab-btn small { display: none; }
+      header { padding: 14px; gap: 10px; }
+      main { padding: 18px 12px; }
+      .options label { font-size: 13px; padding: 9px 7px; }
+      .play-grid > * { padding: 18px 14px; }
+      .play-grid button { font-size: 13px; padding: 8px; }
+      .quick-links { gap: 6px; }
+      .tree { padding-left: 2px; }
+      .tree > li { padding-left: 11px; }
+      .tree > li::before { width: 8px; }
+      .row { align-items: stretch; }
+      .row label { flex-basis: 100%; }
+      .actions button { padding: 7px 9px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="login" id="login">
+    <form id="login-form" class="card">
+      <div class="kicker">GeometerDB Studio</div>
+      <h1>Open your database</h1>
+      <p>Use the private Studio link printed by the server or enter the administrator token for this session.</p>
+      <label>Administrator token
+        <input type="password" id="admin-token" required autocomplete="off" spellcheck="false" />
+      </label>
+      <button class="primary">Connect</button>
+      <div id="login-error" role="alert"></div>
+    </form>
+  </div>
+  <div id="app" hidden>
+    <header>
+      <div class="brand">
+        <svg width="26" height="28" viewBox="0 0 26 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+          <path d="M1 8 13 1 25 8 13 15Z M1 14 13 21 25 14 M1 20 13 27 25 20" />
+        </svg>
+        <h1>GeometerDB Studio</h1>
+        <span id="hdr-backend" class="badge mono"></span>
+        <span id="hdr-tenant" class="badge mono"></span>
+      </div>
+      <div class="actions">
+        <button id="btn-seed" hidden>Seed demo</button>
+        <button id="btn-refresh">Refresh</button>
+        <button id="btn-theme" title="Toggle light or dark theme">Theme</button>
+        <button id="logout">Disconnect</button>
+      </div>
+    </header>
+    <nav class="tabs" aria-label="Studio">
+      <button class="tab-btn active" aria-current="page" data-tab="play">Playground</button>
+      <button class="tab-btn" data-tab="facts">Facts &amp; ask <small id="hdr-facts"></small></button>
+      <button class="tab-btn" data-tab="view">View as agent</button>
+      <button class="tab-btn" data-tab="history">History &amp; links</button>
+      <button class="tab-btn" data-tab="actions">Actions <small id="hdr-actions"></small></button>
+      <button class="tab-btn" data-tab="quarantine">Quarantine <small id="hdr-quarantine"></small></button>
+      <button class="tab-btn" data-tab="verify">Verify receipt</button>
+    </nav>
+    <main>
+      <div id="toast" class="toast" role="status"></div>
+      <section id="tab-play" class="tab-panel active">
+        <div class="intro">
+          <h2>Should this credit go through?</h2>
+          <p>Run a real GeometerDB check against a simulated billing ledger. Each run starts in a fresh, isolated database. Your data stays untouched.</p>
+        </div>
+        <div class="play-grid">
+          <form id="credit-form">
+            <div class="kicker">Support agent · Customer 418</div>
+            <label>Credit in US dollars
+              <input type="number" id="credit-amount" min="1" max="1000000" value="5000" required />
+            </label>
+            <fieldset>
+              <legend>What changes after the check?</legend>
+              <div class="options">
+                <label><input type="radio" name="change" value="policy" checked /><span>Lower the cap<small>To $2,000</small></span></label>
+                <label><input type="radio" name="change" value="spend" /><span>Use the balance<small>Another credit clears</small></span></label>
+                <label><input type="radio" name="change" value="revoke" /><span>Revoke access<small>Remove the agent</small></span></label>
+                <label><input type="radio" name="change" value="expire" /><span>Wait too long<small>The check expires</small></span></label>
+                <label><input type="radio" name="change" value="legacy" /><span>Skip the recheck<small>Cap drops, old tool runs</small></span></label>
+                <label><input type="radio" name="change" value="none" /><span>Change nothing<small>Run as planned</small></span></label>
+              </div>
+            </fieldset>
+            <div class="actions">
+              <button id="run-credit" class="primary">Run credit check →</button>
+              <button type="reset">Reset</button>
+            </div>
+          </form>
+          <div class="ledger" id="ledger">
+            <div class="kicker">Billing ledger · Simulation</div>
+            <div role="status" aria-live="polite" aria-atomic="true">
+              <h3 id="credit-title">Ready to check</h3>
+              <p id="credit-detail"></p>
+              <dl>
+                <div><dt>Credit cap</dt><dd id="cap"></dd></div>
+                <div><dt>Available balance</dt><dd id="balance"></dd></div>
+                <div><dt>Billing tool</dt><dd id="tool"></dd></div>
+                <div><dt>Credit issued</dt><dd id="issued"></dd></div>
+              </dl>
+            </div>
+            <small id="credit-info"></small>
+            <div class="actions" id="credit-proof" hidden>
+              <button id="check-proof">Verify signed receipt</button>
+              <button id="save-proof">Download JSON</button>
+            </div>
+          </div>
+        </div>
+        <div class="card" id="sandbox-report" hidden>
+          <h3>What happened</h3>
+          <ul id="credit-timeline" class="timeline"></ul>
+          <details><summary>Technical record and receipt</summary><pre id="credit-json"></pre></details>
+        </div>
+        <div class="quick-links">
+          <button data-open="view">View as agent <span>Compare what each agent can read.</span></button>
+          <button data-open="quarantine">Review a change <span>Compare a proposal with the official value.</span></button>
+          <button data-open="history">Explore history <span>See how facts changed over time.</span></button>
+        </div>
+      </section>
+
+      <section id="tab-view" class="tab-panel">
+        <div class="intro">
+          <h2>View as agent</h2>
+          <p>Inspect permissions from an administrator’s account. Only permitted values appear here. Denial reasons are visible to administrators.</p>
+        </div>
+        <div class="card">
+          <form id="view-form" class="row">
+            <label>Agent<input id="view-agent" type="text" required list="agents" placeholder="support_bot" /></label>
+            <label>Act for customer<input type="text" id="view-customer" list="customers" placeholder="Optional" /></label>
+            <label>Restrict to branch<input type="text" id="view-branch" list="branches" placeholder="Optional" /></label>
+            <label>Search terms<input type="text" id="view-question" value="credit" required /></label>
+            <button class="primary">Preview access</button>
+          </form>
+          <datalist id="agents"></datalist>
+          <datalist id="customers"></datalist>
+          <datalist id="branches"></datalist>
+          <div id="view-presets" class="quick-links" hidden>
+            <button data-agent="support_bot">Support<span>Branch access</span></button>
+            <button data-agent="support_418">Support for 418<span>One customer only</span></button>
+            <button data-agent="finance_bot">Finance<span>Compare branch access</span></button>
+          </div>
+        </div>
+        <div class="card" id="view-output" hidden>
+          <div id="view-result" aria-live="polite"></div>
+          <button class="view-receipt" id="view-verify">Verify search receipt</button>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Fact</th><th>Read access</th><th>Value</th><th>Explanation</th><th>Search match</th></tr></thead>
+              <tbody id="view-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-history" class="tab-panel">
+        <div class="intro">
+          <h2>History &amp; relationships</h2>
+          <p>Move through recorded changes to see which facts applied then. Explore how branches, customers and entities connect through those facts.</p>
+        </div>
+        <div class="card">
+          <div class="row">
+            <label>Find an entity or fact<input type="text" id="history-filter" placeholder="Search by name, branch or customer" /></label>
+            <button id="earlier">← Earlier</button>
+            <button id="later">Later →</button>
+            <button id="latest">Latest</button>
+          </div>
+          <div class="revision">
+            <label>Time of change
+              <input type="range" id="moment" min="0" max="0" value="0" step="1" />
+            </label>
+            <div id="asof" aria-live="polite"></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Entity</th><th>Fact</th><th>Value at this time</th><th>Branch</th><th>Recorded (UTC)</th></tr></thead>
+              <tbody id="history-rows"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Explore relationships</h3>
+          <p class="muted">Expand a branch, customer or entity to see its linked records at the selected time.</p>
+          <div id="relations"></div>
+        </div>
+      </section>
+<!-- TAB 1: FACTS & ASK -->
+    <section id="tab-facts" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>Add a fact</h2>
+            <span class="muted">Administrator access</span>
+          </div>
+          <form id="form-put-fact">
+            <div class="form-grid">
+              <label>Entity or record
+                <input type="text" id="pf-entity" placeholder="policy_india_credit" required />
+              </label>
+              <label>Fact name
+                <input type="text" id="pf-predicate" placeholder="policy.max_credit_usd" required />
+              </label>
+              <label>Value (JSON or text)
+                <input type="text" id="pf-value" placeholder='{"max_credit_usd": 5000}' required />
+              </label>
+              <label>Tier
+                <select id="pf-official">
+                  <option value="true" selected>Official</option>
+                  <option value="false">Working note</option>
+                </select>
+              </label>
+              <label>Branch
+                <input type="text" id="pf-branch" placeholder="india_retail" />
+              </label>
+              <label>Customer (optional)
+                <input type="text" id="pf-customer" placeholder="cust_418" />
+              </label>
+              <label>Source (optional)
+                <input type="text" id="pf-source" placeholder="Policy memo #42" />
+              </label>
+              <label>Search text (optional)
+                <input type="text" id="pf-search" placeholder="credit limit policy" />
+              </label>
+            </div>
+            <button type="submit" class="primary">Save Fact</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Ask as agent</h2>
+            <span class="muted">Retrieve permitted facts and a signed receipt</span>
+          </div>
+          <form id="form-ask">
+            <div class="form-grid">
+              <label>Agent
+                <input type="text" id="ask-agent" required list="agents" value="support_bot" placeholder="support_bot" />
+              </label>
+              <label>Question
+                <input type="text" id="ask-question" value="credit limit cust_418" required />
+              </label>
+              <label>Customer (optional)
+                <input type="text" id="ask-customer" placeholder="cust_418" />
+              </label>
+              <label>Branch (optional)
+                <input type="text" id="ask-branch" placeholder="india_retail" />
+              </label>
+              <label>Maximum results
+                <input type="number" id="ask-topk" value="10" min="1" max="100" />
+              </label>
+            </div>
+            <div class="actions">
+              <button type="submit" class="primary">Search</button>
+              <button type="button" id="btn-ask-to-verify" disabled>Verify receipt</button>
+            </div>
+          </form>
+          <div id="ask-output" style="margin-top: 12px;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Active facts</h2>
+          <span id="facts-count-label" class="muted">Loading...</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tier</th>
+                <th>Entity</th>
+                <th>Predicate</th>
+                <th>Value</th>
+                <th>Customer</th>
+                <th>Branch</th>
+                <th>Fact ID</th>
+              </tr>
+            </thead>
+            <tbody id="facts-tbody">
+              <tr><td colspan="7" class="empty">Loading facts...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+          <section id="tab-actions" class="tab-panel">
+        <div class="intro">
+          <h2>Action history</h2>
+          <p>Open an action to see what was checked, what the tool reported and what changed. Playground runs are isolated from this history.</p>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Action</th><th>Outcome</th><th>Agent</th><th>Customer</th><th>Recorded (UTC)</th></tr></thead>
+              <tbody id="actions-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="action-detail-card" class="card" hidden>
+          <div class="card-header">
+            <h3 id="detail-title"></h3>
+            <div class="actions">
+              <button id="btn-send-verifier" class="primary">Verify signed receipt</button>
+              <button id="save-action">Download JSON</button>
+            </div>
+          </div>
+          <p id="detail-meta" class="detail-paragraph"></p>
+          <ul id="detail-timeline" class="timeline"></ul>
+          <details>
+            <summary>Detailed timeline</summary>
+            <ul class="timeline" id="technical-timeline"></ul>
+          </details>
+          <details>
+            <summary>Signed action receipt</summary>
+            <pre id="detail-receipt-json"></pre>
+          </details>
+          <details id="related">
+            <summary>Related receipts</summary>
+            <pre id="related-json"></pre>
+          </details>
+        </div>
+      </section>
+
+      <section id="tab-quarantine" class="tab-panel">
+        <div class="intro">
+          <h2>Review proposed changes</h2>
+          <p>Approving writes an official record. Keeping a note rejects the change and saves a reference to the proposal. The original text stays in quarantine.</p>
+        </div>
+        <div id="review-list"></div>
+      </section>
+<!-- TAB 4: VERIFY RECEIPT -->
+    <section id="tab-verify" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Verify a signed receipt</h2>
+          <div class="actions">
+            <button type="button" id="btn-load-latest">Load latest action receipt</button>
+            <button type="button" id="btn-fill-pubkey">Use database key</button>
+          </div>
+        </div>
+        <div class="form-grid" style="grid-template-columns: minmax(0, 1fr);">
+          <label>Receipt JSON (ContextReceipt, ActionReceipt, ErasureReceipt, SnapshotManifest, or Chain)
+            <textarea id="verify-json" rows="12" placeholder='Paste a signed geometer-memory-attest/1 receipt JSON document here...'></textarea>
+          </label>
+          <label>Expected signer public key (hex). Leave blank to check the signature without confirming signer identity.
+            <input type="text" id="verify-pubkey" placeholder="64-char lowercase hex public key" />
+          </label>
+        </div>
+        <button id="btn-run-verify" class="primary">Verify locally</button>
+
+        <div id="verify-output" style="margin-top: 16px;"></div>
+      </div>
+    </section>
+    </main>
+  </div>
+  <script>
+    "use strict";
+    const $ = id => document.getElementById(id);
+    const state = { pubkey: "", selectedReceipt: null, lastAskReceipt: null, facts: [], demo: false };
+    const format = obj => JSON.stringify(obj, null, 2);
+    const message = (id, value) => { $(id).textContent = value; };
+    const hidden = (id, yes) => { $(id).hidden = yes; };
+    const empty = (count, text) => '<tr><td colspan="' + count + '" class="empty">' + esc(text) + '</td></tr>';
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function fmtTs(ms) {
+      if (!ms || Number.isNaN(Number(ms))) return "-";
+      try { return new Date(Number(ms)).toISOString().replace("T", " ").replace(".000Z", "Z"); }
+      catch { return String(ms); }
+    }
+
+    function showToast(msg, kind = "ok") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast show " + kind;
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.className = "toast"; }, 6000);
+    }
+
+
+    // The launch secret must never enter request URLs or survive a disconnected session.
+    const key = "geometerdb.admin";
+    let token = new URLSearchParams(location.hash.slice(1)).get("token") || "";
+    if (location.hash) history.replaceState(null, "", location.pathname);
+    try { token ||= sessionStorage.getItem(key) || ""; } catch {}
+    function lock(reason) {
+      token = "";
+      try { sessionStorage.removeItem(key); } catch {}
+      hidden("app", true);
+      hidden("login", false);
+      message("login-error", reason);
+      $("admin-token").focus();
+    }
+    async function api(method, path, body) {
+      const headers = { Accept: "application/json", Authorization: "Bearer " + token };
+      const opts = { method, headers, mode: "same-origin", redirect: "error", cache: "no-store" };
+      if (body !== undefined) {
+        headers["Content-Type"] = "application/json";
+        opts.body = JSON.stringify(body);
+      }
+      const response = await fetch(path, opts);
+      const data = await response.json();
+      if (response.status === 401 || (response.status === 403 && path === "/v1/status")) {
+        lock(data.error || "Reconnect with your administrator token.");
+      }
+      if (!response.ok) throw new Error(data.error || ("HTTP " + response.status));
+      return data;
+    }
+    const studio = (operation, args = {}) => api("POST", "/v1/studio/" + operation, args);
+    const failed = err => showToast(err.message, "err");
+    function switchTab(name) {
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === name);
+        if (b.dataset.tab === name) b.setAttribute("aria-current", "page");
+        else b.removeAttribute("aria-current");
+      });
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + name));
+      if (name === "history") loadHistory().catch(failed);
+      if (name === "view" && $("view-agent").value.trim()) preview().catch(failed);
+      if (name === "actions") loadActions().catch(failed);
+      if (name === "quarantine") loadReviews().catch(failed);
+      const btn = document.querySelector(".tab-btn.active");
+      btn.focus({preventScroll:true});
+      btn.scrollIntoView({block:"nearest",inline:"nearest"});
+    }
+    document.querySelectorAll(".tab-btn, [data-open]").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab || btn.dataset.open));
+    });
+
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      const root = document.documentElement;
+      const cur = root.getAttribute("data-theme");
+      if (cur === "dark") root.setAttribute("data-theme", "light");
+      else if (cur === "light") root.setAttribute("data-theme", "dark");
+      else {
+        const dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        root.setAttribute("data-theme", dark ? "light" : "dark");
+      }
+    });
+
+
+    async function refreshHeader() {
+      const status = await api("GET", "/v1/status");
+      const health = await api("GET", "/v1/health");
+      state.pubkey = status.verifying_key_hex;
+      state.demo = health.demo === true;
+      hidden("btn-seed", !state.demo);
+      hidden("view-presets", !state.demo);
+      message("hdr-backend", (state.demo ? "Demo · " : "") + health.backend);
+      message("hdr-tenant", "Tenant " + status.tenant);
+      message("hdr-facts", status.active_facts);
+      message("hdr-actions", status.action_commits);
+      message("hdr-quarantine", status.pending_quarantine);
+    }
+    async function connect() {
+      try {
+        await refreshHeader();
+        try { sessionStorage.setItem(key, token); } catch {}
+        hidden("login", true);
+        hidden("app", false);
+        if (state.demo) $("view-agent").value = "support_bot";
+        await loadFacts();
+        await loadActions();
+      } catch (err) {
+        if ($("app").hidden) lock(err.message);
+        else failed(err);
+      }
+    }
+    $("login-form").onsubmit = e => {
+      e.preventDefault();
+      token = $("admin-token").value.trim();
+      $("admin-token").value = "";
+      connect();
+    };
+    $("logout").onclick = () => {
+      lock("");
+      location.reload();
+    };
+    async function refreshAll() {
+      try {
+        await refreshHeader();
+        await loadFacts();
+        await loadActions();
+        if ($("tab-history").classList.contains("active")) await loadHistory();
+        if ($("tab-quarantine").classList.contains("active")) await loadReviews();
+        if ($("tab-view").classList.contains("active")) await preview();
+      } catch (err) { failed(err); }
+    }
+    $("btn-refresh").onclick = refreshAll;
+
+    // Each run uses a new key. Load the matching expected key alongside the receipt.
+    function verify(receipt, pubkey = state.pubkey) {
+      $("verify-json").value = format(receipt);
+      $("verify-pubkey").value = pubkey;
+      message("verify-output", "");
+      switchTab("verify");
+      $("btn-run-verify").click();
+    }
+    function saveReceipt(receipt) {
+      const url = URL.createObjectURL(new Blob([format(receipt)], {type:"application/json"}));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "geometerdb-receipt.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    const outcomes = {
+      committed: ["Credit issued", "The billing tool issued one credit. The required versions still matched.", "pass"],
+      aborted_stale_precondition: ["Credit stopped", "A required value changed. The billing tool rejected the old version.", "stop"],
+      aborted_revoked_acl: ["Access revoked", "The agent lost access. The credit stopped before the billing tool ran.", "stop"],
+      aborted_expired: ["Check expired", "The time window closed. The agent needs a fresh check.", "stop"],
+      committed_unconditional_warning: ["Completed with a warning", "The tool did not enforce a conditional write.", "review"],
+      awaiting_reconciliation: ["Needs review", "The old tool issued a credit after the cap changed. Reconcile the payment with billing.", "review"],
+      rule_denied: ["Over the limit", "The request exceeded the permitted amount. The check stopped it before the billing tool ran.", "stop"],
+    };
+    const money = n => "$" + Number(n).toLocaleString("en-US");
+    const changeText = (from, to) => from === to ? money(to) : money(from) + " → " + money(to);
+    const timeline = (id, events) => {
+      $(id).innerHTML = events.filter(Boolean).map(line => "<li>" + esc(line) + "</li>").join("");
+    };
+    let runNumber = 0;
+    function resetLedger() {
+      runNumber++;
+      $("ledger").dataset.mode = "ready";
+      message("credit-title", "Ready to check");
+      message("credit-detail", "Run the check to see how the tool responds to the change.");
+      message("cap", money(5000));
+      message("balance", money(5000));
+      message("tool", "Waiting");
+      message("issued", "—");
+      message("credit-info", "Each run uses its own signing key.");
+      hidden("credit-proof", true);
+      hidden("sandbox-report", true);
+      $("check-proof").onclick = $("save-proof").onclick = null;
+    }
+    resetLedger();
+    $("credit-form").onreset = $("credit-form").oninput = resetLedger;
+    $("credit-form").onsubmit = async e => {
+      e.preventDefault();
+      const amount = $("credit-amount").valueAsNumber;
+      const change = new FormData(e.target).get("change");
+      resetLedger();
+      const request = runNumber;
+      $("run-credit").disabled = true;
+      try {
+        const response = await studio("credit", { amount, change });
+        if (request !== runNumber) return;
+        const { outcome, receipt, public_key, transfers, tool_called, limit_before, limit_after, balance_before, balance_after } = response;
+        const [title, detail, mode] = outcomes[outcome] || [outcome, response.verdict, "review"];
+        $("ledger").dataset.mode = mode;
+        message("credit-title", title);
+        message("credit-detail", detail);
+        message("cap", changeText(limit_before, limit_after));
+        message("balance", changeText(balance_before, balance_after));
+        message("tool", !tool_called ? "Skipped" : transfers ? "Executed" : "Refused");
+        message("issued", money(transfers * amount));
+        message("credit-info", receipt ? "" : "No action was prepared, so there is no action receipt.");
+        hidden("credit-proof", !receipt);
+        if (receipt) {
+          $("check-proof").onclick = () => verify(receipt, public_key);
+          $("save-proof").onclick = () => saveReceipt(receipt);
+        }
+        hidden("sandbox-report", false);
+        const changed = {
+          policy: "Finance lowered the cap to $2,000. The tool checked the policy version.",
+          spend: "Another credit used up the balance. The tool checked the account version.",
+          revoke: "The support agent’s permission was revoked.",
+          expire: "The check expired before the call.",
+          legacy: "Finance lowered the cap to $2,000. This tool could not check policy versions.",
+          none: "The cap, balance and permissions stayed the same.",
+        };
+        timeline("credit-timeline", [
+          "The support agent requested " + money(amount) + " for customer 418.",
+          receipt && changed[change],
+          detail,
+          receipt && "GeometerDB recorded the outcome and verified the signed action receipt."
+        ]);
+        message("credit-json", format(response));
+        if ($("ledger").getBoundingClientRect().top > window.innerHeight - 160) $("ledger").scrollIntoView({block:"nearest"});
+      } catch (err) { failed(err); }
+      finally { $("run-credit").disabled = false; }
+    };
+
+    async function loadFacts() {
+      const data = await api("GET", "/v1/facts?limit=200");
+      const facts = state.facts = data.facts || [];
+      for (const prop of ["customer","branch"]) {
+        $(prop === "customer" ? "customers" : "branches").innerHTML = Array.from(new Set(facts.map(f => f[prop]).filter(Boolean)), value =>
+          '<option value="' + esc(value) + '"></option>').join("");
+      }
+      document.getElementById("facts-count-label").textContent = facts.length + " active records shown (up to 200)";
+      const tbody = document.getElementById("facts-tbody");
+      if (!facts.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty">No active facts yet. Add a fact above.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = facts.map(f => {
+        const tier = f.official
+          ? '<span class="pill pill-blue">Official</span>'
+          : '<span class="pill pill-gray">Note</span>';
+        return "<tr>"
+          + "<td>" + tier + "</td>"
+          + "<td><code>" + esc(f.entity) + "</code></td>"
+          + "<td><code>" + esc(f.predicate) + "</code></td>"
+          + "<td><code>" + esc(JSON.stringify(f.value)) + "</code></td>"
+          + "<td>" + (f.customer ? "<code>" + esc(f.customer) + "</code>" : '<span class="muted">-</span>') + "</td>"
+          + "<td>" + (f.branch ? "<code>" + esc(f.branch) + "</code>" : '<span class="muted">-</span>') + "</td>"
+          + "<td><code class=\"muted\">" + esc(f.fact_id) + "</code></td>"
+          + "</tr>";
+      }).join("");
+    }
+
+    // All decisions are admin projections. Only search matches belong to the signed receipt.
+    let viewVersion = 0;
+    async function preview() {
+      const version = ++viewVersion;
+      hidden("view-output", true);
+      const input = {};
+      for (const field of ["agent", "customer", "branch", "question"]) {
+        const value = $("view-" + field).value.trim();
+        if (value) input[field] = value;
+      }
+      if (!input.agent) return;
+      const { decisions, facts, matches, receipt, truncated } = await studio("view", input);
+      if (version !== viewVersion) return;
+      const authorized = new Map(facts.map(f => [f.fact_id, f]));
+      const matched = new Set((matches || []).map(f => f.fact_id));
+      message("view-result", input.agent + " can read " + authorized.size + " of " + decisions.length +
+        " records shown. " + (truncated ? "Showing only the first 1,000 decisions. " : "") +
+        (receipt ? matched.size + " search matches. The receipt covers the search results only." : "Search was denied."));
+      $("view-verify").onclick = receipt ? () => verify(receipt) : null;
+      hidden("view-verify", !receipt);
+      $("view-rows").innerHTML = decisions.map(d => {
+        const fact = authorized.get(d.fact_id);
+        const visible = d.allowed && fact;
+        return "<tr><td><code>" + esc(d.entity) + "<br>" + esc(d.predicate) + "</code></td><td>" +
+          (visible ? '<span class="pill pill-green">Allowed</span>' : '<span class="pill pill-red">Denied</span>') +
+          "</td><td><code>" + (visible ? esc(JSON.stringify(fact.value)) : "—") +
+          "</code></td><td>" + esc(d.reason) + "</td><td>" + (matched.has(d.fact_id) ? "Yes" : "—") + "</td></tr>";
+      }).join("") || empty(5,"No facts are available in this tenant.");
+      hidden("view-output", false);
+    }
+    $("view-form").oninput = () => { viewVersion++; hidden("view-output", true); };
+    $("view-form").onsubmit = e => { e.preventDefault(); preview().catch(failed); };
+    document.querySelectorAll("[data-agent]").forEach(btn => {
+      btn.onclick = () => {
+        $("view-agent").value = btn.dataset.agent;
+        $("view-customer").value = $("view-branch").value = "";
+        $("view-question").value = btn.dataset.agent === "finance_bot" ? "margin" : "credit";
+        preview().catch(failed);
+      };
+    });
+
+    // Keep the recorded and business validity windows separate and half-open.
+    async function loadHistory() {
+      const { facts, truncated } = await studio("history");
+      const times = new Set();
+      const now = Date.now();
+      for (const fact of facts) {
+        for (const t of [fact.recorded_at_ms, fact.superseded_at_ms, fact.valid_from_ms, fact.valid_until_ms]) {
+          if (Number.isSafeInteger(t) && t >= fact.recorded_at_ms && t <= now) times.add(t);
+        }
+      }
+      const moments = Array.from(times).sort((a,b) => a-b);
+      const range = $("moment");
+      range.max = Math.max(0, moments.length - 1); range.value = range.max;
+      range.disabled = moments.length < 2;
+      const draw = () => {
+        const index = range.valueAsNumber;
+        const t = moments[index];
+        const search = $("history-filter").value.trim().toLowerCase();
+        const then = facts.filter(f => f.recorded_at_ms <= t && t < f.superseded_at_ms &&
+          f.valid_from_ms <= t && t < f.valid_until_ms &&
+          [f.branch,f.customer,f.entity,f.predicate].some(s => (s || "").toLowerCase().includes(search)));
+        $("earlier").disabled = index === 0;
+        $("later").disabled = $("latest").disabled = index >= moments.length - 1;
+        const label = moments.length ? fmtTs(t) + " · " + (index+1) + " of " + moments.length + " changes · " + then.length + " facts" : "No history yet.";
+        message("asof", label + (truncated ? " Showing the latest 1,000 records only." : ""));
+        range.setAttribute("aria-valuetext", label);
+        $("history-rows").innerHTML = then.map(f =>
+          "<tr><td>" + esc(f.entity) + "</td><td>" + esc(f.predicate) + "</td><td><code>" +
+          esc(JSON.stringify(f.value)) + "</code></td><td>" + esc(f.branch || "—") + "</td><td>" +
+          esc(fmtTs(f.recorded_at_ms)) + "</td></tr>").join("") || empty(5, "No records match at this time.");
+        const levels = ["branch","customer","entity"];
+        function tree(rows, depth = 0) {
+          if (depth === levels.length) {
+            return '<ul class="tree">' + rows.map(f =>
+              "<li>" + esc(f.predicate) + " · <code>" + esc(JSON.stringify(f.value)) + "</code></li>").join("") + "</ul>";
+          }
+          const groups = new Map();
+          for (const f of rows) {
+            const name = f[levels[depth]] || (depth === 1 ? "Shared" : "Unassigned");
+            if (!groups.has(name)) groups.set(name, []);
+            groups.get(name).push(f);
+          }
+          return '<ul class="tree">' + Array.from(groups, ([name,list]) =>
+            "<li><details" + (rows.length <= 10 ? " open" : "") + "><summary>" + esc(name) +
+            ' <span class="muted">' + levels[depth] + " · " + list.length + "</span></summary>" +
+            tree(list, depth + 1) + "</details></li>").join("") + "</ul>";
+        }
+        $("relations").innerHTML = then.length ? tree(then) : "No links to display.";
+      };
+      range.oninput = $("history-filter").oninput = draw;
+      $("earlier").onclick = () => { range.stepDown(); draw(); };
+      $("later").onclick = () => { range.stepUp(); draw(); };
+      $("latest").onclick = () => { range.value = range.max; draw(); };
+      draw();
+    }
+
+    const actionLabels = {
+      committed: ["Completed", "green", "The tool confirmed the action and the required checks held."],
+      committed_unconditional_warning: ["Completed with warning", "amber", "The tool did not enforce a conditional write."],
+      awaiting_reconciliation: ["Needs review", "amber", "Check the result in the external system before trying again."],
+      aborted_expired: ["Expired", "red", "The allowed execution window ended."],
+      aborted_revoked_acl: ["Access changed", "red", "Permissions changed between the check and the attempted action."],
+      aborted_stale_precondition: ["Stopped", "red", "The tool refused the action or a required value changed."],
+    };
+    async function loadActions() {
+      const {actions} = await api("GET", "/v1/actions?limit=100");
+      $("agents").innerHTML = Array.from(new Set(actions.map(a => a.principal_id)), a =>
+        '<option value="' + esc(a) + '"></option>').join("");
+      $("actions-tbody").innerHTML = actions.map(a => {
+        const [label, color] = actionLabels[a.outcome] || [a.outcome, "gray"];
+        return '<tr><td><button data-action="' + esc(a.receipt_id) + '">' + esc(a.action_kind) +
+          '</button></td><td><span class="pill pill-' + color + '">' + esc(label) +
+          "</span></td><td>" + esc(a.principal_id) + "</td><td>" + esc(a.delegated_subject_id || "—") +
+          "</td><td>" + esc(fmtTs(a.received_at_ms ?? a.committed_at_ms)) + "</td></tr>";
+      }).join("") || empty(5,"No actions recorded in this database.");
+      hidden("action-detail-card", true);
+      document.querySelectorAll("[data-action]").forEach(btn => {
+        btn.onclick = () => inspectAction(btn.dataset.action).catch(failed);
+      });
+    }
+    async function inspectAction(id) {
+      const { explanation } = await api("GET", "/v1/actions/" + encodeURIComponent(id));
+      const { action_receipt, outcome, plain_english_timeline, related_action_receipts } = explanation;
+      const payload = action_receipt.payload;
+      const [label, ,detail] = actionLabels[outcome] || [outcome,"gray",""];
+      message("detail-title", label + " · " + payload.action_kind);
+      message("detail-meta", detail);
+      timeline("detail-timeline", [
+        payload.principal_id + " requested " + payload.action_kind + (payload.delegated_subject_id ? " for " + payload.delegated_subject_id : "") + ".",
+        "Required evidence included " + payload.preconditions.length + " facts.",
+        ...payload.preconditions.map(p => p.entity_id + " · " + p.predicate),
+        explanation.acl_changed_between_read_and_commit ? "Permissions changed after the initial check." : "The access rules stayed the same.",
+        payload.external_commit_ref && "External confirmation · " + payload.external_commit_ref,
+        payload.abort_reason,
+        payload.reconciliation_note,
+        payload.supersedes_receipt_id && "This result updates receipt " + payload.supersedes_receipt_id,
+      ]);
+      timeline("technical-timeline",plain_english_timeline || []);
+      message("detail-receipt-json",format(action_receipt));
+      hidden("related", !related_action_receipts?.length);
+      message("related-json",format(related_action_receipts || []));
+      $("btn-send-verifier").onclick = () => verify(action_receipt);
+      $("save-action").onclick = () => saveReceipt(action_receipt);
+      hidden("action-detail-card",false);
+      $("action-detail-card").scrollIntoView({block:"nearest"});
+    }
+
+    async function loadReviews() {
+      const { items } = await api("GET", "/v1/quarantine");
+      const reviews = items.filter(item => !item.erased);
+      reviews.sort((a,b) => Number(b.status === "pending") - Number(a.status === "pending"));
+      $("review-list").innerHTML = reviews.map((item,index) => {
+        const proposal = item.proposed_fact_json || {};
+        const pending = item.status === "pending";
+        const prior = item.existing_value_json;
+        const current = state.facts.find(f => f.official && f.entity === proposal.entity_id &&
+          f.predicate === proposal.predicate && (f.customer ?? null) === (proposal.subject_id ?? item.subject_id ?? null));
+        const label = current ? "Official value" : prior != null ? "Value when proposed" : "Existing value";
+        const value = current ? format(current.value) : prior != null ? format(prior) : "No matching record loaded";
+        return '<article class="card review-card"><div class="card-header"><h3>' + esc(proposal.entity_id || item.kind) +
+          " · " + esc(proposal.predicate || item.proposed_relation) + '</h3><span class="pill pill-' +
+          (pending ? "amber" : "gray") + '">' + esc(item.status) + '</span></div><p class="muted">' +
+          esc([item.extractor_id, item.subject_id, fmtTs(item.created_at)].filter(Boolean).join(" · ")) + '</p>' +
+          '<div class="grid-2"><div class="diff"><strong>' + label + '</strong><pre>' + esc(value) +
+          '</pre></div><div class="diff proposal"><strong>Proposed value</strong><pre>' +
+          esc(format(Object.hasOwn(proposal,"value") ? proposal.value : proposal)) + '</pre></div></div>' +
+          '<p>' + esc(item.guard_code) + '</p><details><summary>Source and review record</summary><pre>' +
+          esc(format(item)) + '</pre></details>' +
+          (pending ? '<div class="actions" data-review="' + index + '"><button class="danger" data-choice="reject">Reject</button>' +
+            (proposal.entity_id ? '<button data-choice="note">Keep as note</button>' : '') +
+            '<button class="success" data-choice="approve">Approve</button></div>' :
+            '<p class="muted">' + esc(item.decision_note || item.decided_by) + '</p>') + '</article>';
+      }).join("") || '<div class="card empty">There are no proposals to review.</div>';
+      document.querySelectorAll("[data-review]").forEach(group => {
+        const id = reviews[group.dataset.review].quarantine_id;
+        group.onclick = async event => {
+          const choice = event.target.dataset.choice;
+          if (!choice) return;
+          const approve = choice === "approve";
+          if (approve && !confirm("Approve this proposal as an official change? It may replace an existing record.")) return;
+          const disable = value => group.querySelectorAll("button").forEach(btn => btn.disabled = value);
+          disable(true);
+          try {
+            if (choice === "note") await studio("keep-note",{id});
+            else await api("POST", "/v1/quarantine/" + encodeURIComponent(id) + "/resolve", {
+              approve, note: approve ? "Approved in Studio" : "Rejected in Studio",
+            });
+            showToast(choice === "note" ? "Reference saved as a working note." : approve ? "Proposal approved." : "Proposal rejected.");
+            await refreshAll();
+          } catch (err) { failed(err); }
+          finally { disable(false); }
+        };
+      });
+    }
+
+    document.getElementById("btn-seed").addEventListener("click", async () => {
+      const btn = document.getElementById("btn-seed");
+      btn.disabled = true;
+      try {
+        const res = await api("POST", "/v1/demo/seed", {});
+        showToast(res.summary || "Demo scenario seeded.", "ok");
+        await refreshAll();
+      } catch (err) {
+        showToast("Seed failed: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("form-put-fact").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const rawVal = document.getElementById("pf-value").value;
+      let parsedVal = rawVal;
+      try { parsedVal = JSON.parse(rawVal); } catch {}
+      const payload = {
+        entity: document.getElementById("pf-entity").value.trim(),
+        predicate: document.getElementById("pf-predicate").value.trim(),
+        value: parsedVal,
+        official: document.getElementById("pf-official").value === "true",
+      };
+      const branch = document.getElementById("pf-branch").value.trim();
+      const customer = document.getElementById("pf-customer").value.trim();
+      const source = document.getElementById("pf-source").value.trim();
+      const search = document.getElementById("pf-search").value.trim();
+      if (branch) payload.branch = branch;
+      if (customer) payload.customer = customer;
+      if (source) payload.source = source;
+      if (search) payload.search_text = search;
+
+      try {
+        const res = await api("POST", "/v1/facts", payload);
+        showToast("Saved fact " + (res.fact ? res.fact.fact_id : ""), "ok");
+        e.target.reset();
+        await refreshAll();
+      } catch (err) {
+        showToast("Put fact failed: " + err.message, "err");
+      }
+    });
+
+    document.getElementById("form-ask").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        question: document.getElementById("ask-question").value.trim(),
+        top_k: Number(document.getElementById("ask-topk").value) || 10,
+      };
+      const agent = document.getElementById("ask-agent").value.trim();
+      const customer = document.getElementById("ask-customer").value.trim();
+      const branch = document.getElementById("ask-branch").value.trim();
+      if (agent) payload.agent = agent;
+      if (customer) payload.customer = customer;
+      if (branch) payload.branch = branch;
+
+      const out = $("ask-output");
+      state.lastAskReceipt = null;
+      $("btn-ask-to-verify").disabled = true;
+      try {
+        const res = await api("POST", "/v1/ask", payload);
+        state.lastAskReceipt = res.receipt || null;
+        document.getElementById("btn-ask-to-verify").disabled = !state.lastAskReceipt;
+        const facts = res.facts || [];
+        const rows = facts.length
+          ? facts.map(f => "<li><code>" + esc(f.entity) + ":" + esc(f.predicate) + "</code> = <code>" + esc(JSON.stringify(f.value)) + "</code></li>").join("")
+          : '<li class="muted">No authorized facts matched this scope.</li>';
+        out.innerHTML =
+          "<div><strong>Returned " + facts.length + " authorized fact(s)</strong></div>"
+          + '<ul style="margin:6px 0 10px 18px;padding:0;">' + rows + "</ul>"
+          + "<details><summary style=\"cursor:pointer;font-weight:600;\">Signed ContextReceipt JSON</summary>"
+          + "<pre>" + esc(JSON.stringify(res.receipt, null, 2)) + "</pre></details>";
+      } catch (err) {
+        out.innerHTML = '<div class="pill pill-red">Error: ' + esc(err.message) + "</div>";
+      }
+    });
+
+    $("btn-ask-to-verify").onclick = () => verify(state.lastAskReceipt);
+    $("btn-fill-pubkey").onclick = () => {
+      $("verify-pubkey").value = state.pubkey;
+      message("verify-output", "");
+    };
+    $("btn-load-latest").onclick = async () => {
+      try {
+        const {actions} = await api("GET","/v1/actions?limit=1");
+        if (!actions.length) throw new Error("No actions recorded in this database.");
+        $("verify-json").value = format(JSON.parse(actions[0].envelope_json));
+        $("btn-fill-pubkey").click();
+      } catch (err) { failed(err); }
+    };
+    $("verify-json").oninput = $("verify-pubkey").oninput = () => message("verify-output", "");
+    document.getElementById("btn-run-verify").addEventListener("click", async () => {
+      const raw = document.getElementById("verify-json").value.trim();
+      const pubkey = document.getElementById("verify-pubkey").value.trim();
+      const out = document.getElementById("verify-output");
+      if (!raw) {
+        showToast("Paste a receipt JSON document first.", "err");
+        return;
+      }
+      const body = { receipt: raw };
+      if (pubkey) body.pubkey = pubkey;
+
+      try {
+        const res = await api("POST", "/v1/verify", body);
+        const ok = res.status === "ok";
+        const checks = res.checks || [];
+        const boundaries = res.boundaries || [];
+        const checkHtml = checks.length
+          ? '<ul class="check-list">' + checks.map(c => {
+              const pass = c.passed !== false;
+              const pill = pass
+                ? '<span class="pill pill-green">PASS</span>'
+                : '<span class="pill pill-red">FAIL</span>';
+              return "<li>" + pill + " " + esc(c.claim || JSON.stringify(c)) + "</li>";
+            }).join("") + "</ul>"
+          : '<div class="muted">No checks returned.</div>';
+        const boundaryHtml = boundaries.length
+          ? '<ul class="check-list">' + boundaries.map(b =>
+              '<li><span class="pill pill-gray">BOUNDARY</span> ' + esc(typeof b === "string" ? b : JSON.stringify(b)) + "</li>"
+            ).join("") + "</ul>"
+          : '<div class="muted">None listed.</div>';
+
+        out.innerHTML =
+          '<div class="verify-banner ' + (ok ? "pass" : "fail") + '">'
+          + "<span>" + (ok ? "PASS — Signature verified" : "FAIL — Verification Rejected (" + esc(res.raw_status || res.status) + ")") + "</span>"
+          + '<span class="mono">' + esc(res.kind || "") + (res.receipt_id ? " &middot; " + esc(res.receipt_id) : "") + "</span>"
+          + "</div>"
+          + "<strong>Checks (" + checks.length + ")</strong>" + checkHtml
+          + "<strong>What this does not prove (" + boundaries.length + ")</strong>" + boundaryHtml;
+      } catch (err) {
+        out.innerHTML = '<div class="verify-banner fail">Verification request error: ' + esc(err.message) + "</div>";
+      }
+    });
+
+    if (token) connect();
+  </script>
+</body>
+</html>

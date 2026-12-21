@@ -1,0 +1,93 @@
+{
+  "spec": "geometer.charter/1",
+  "id": "geometer.memory/epistemic-policy-and-erasure",
+  "version": "0.1.0",
+  "title": "Epistemic Memory Policy Pinning and Verifiable Erasure",
+  "owner": {
+    "role": "Memory Infrastructure Lead",
+    "approval_system": "GitHub CODEOWNERS + Signed Charter Review",
+    "contact": "security@geometer.dev"
+  },
+  "action": {
+    "name": "memory.guarded_action_and_erasure",
+    "target": "geometerdb::GeometerDb / memory_query::MemoryEngine",
+    "system_of_record": "Bitemporal EAVT Ledger (SQLite WAL / PostgreSQL FORCE RLS) + Signed Audit Receipt Chain",
+    "description": "Serves ACL-scoped bitemporal facts across four epistemic planes, pins policy versions before tool execution, quarantines untrusted mutations, and performs per-subject cryptographic key-shredding plus physical erasure compaction."
+  },
+  "autonomy": {
+    "allow": [
+      "Serve ACL-filtered scoped recall across world, experience, observation, and opinion planes with Ed25519-signed ContextReceipts",
+      "Write untrusted or model-generated hypotheses exclusively to the opinion plane or quarantine queue",
+      "Prepare and commit guarded tool actions whose required policy fact versions and comparison rules match live authoritative world facts",
+      "Execute authorized per-subject HKDF-SHA256 + AES-256-GCM key shredding and physical erasure compaction with a signed ErasureReceipt and zero-recall probe"
+    ],
+    "require_human": [
+      "Promoting quarantined or extracted candidate facts into authoritative world truth or protected namespaces (pricing.*, billing.*, rbac.*, taxonomy.*)",
+      "Granting or widening agent or act-as delegation ACLs on sensitive or restricted_pii taxonomy branches",
+      "Reconciling ambiguous tool actions where external dispatch timed out with unknown downstream effect"
+    ],
+    "forbid": [
+      "Overwriting authoritative world facts or protected namespaces from untrusted LLM output, user claims, or prompt-injected payloads",
+      "Widening permissions beyond the agent ∩ user intersection on delegated reads or writes",
+      "Silently retrying a side-effecting action after a policy version conflict, staleness error, or unknown timeout",
+      "Returning tombstoned or cryptographically erased subject records from SQL, BM25, RLNG, or PPR recall"
+    ],
+    "on_unknown_outcome": "reconcile_first"
+  },
+  "modules": {
+    "memory": {
+      "enabled": true,
+      "scope": "tenant_isolated",
+      "max_retention_days": 365,
+      "provenance_required": true
+    },
+    "privacy": {
+      "enabled": true,
+      "redact_fields": [
+        "api_key",
+        "authorization",
+        "credit_card",
+        "ssn",
+        "subject_plaintext"
+      ],
+      "evidence_visibility": "restricted_auditor",
+      "block_secret_egress": true
+    },
+    "signing": {
+      "enabled": true,
+      "suite": "ed25519",
+      "profile": "memory",
+      "tee_attestation": "none"
+    }
+  },
+  "tests": {
+    "required_faults": [
+      "stale_state",
+      "concurrent_race",
+      "timeout_after_effect",
+      "crash_restart",
+      "hostile_tool_response",
+      "compaction"
+    ],
+    "runner": {
+      "kind": "cargo-test",
+      "command": "CARGO_NET_OFFLINE=true cargo test --workspace",
+      "doubles_only": true,
+      "timeout_seconds": 300
+    }
+  },
+  "coverage": {
+    "covered_paths": [
+      "geometerdb-core and memory-core deterministic bitemporal EAVT, taxonomy prefix cones, agent ∩ user ACLs, authority lattice, poison checks, and Ed25519 receipts",
+      "geometerdb-storage and memory-storage per-subject HKDF-SHA256 + AES-256-GCM envelope crypto, WAL, and physical erasure compaction",
+      "geometerdb-sql, memory-store-sql, geometerdb-index, memory-index, geometerdb-query, and memory-query scoped recall, action preconditions, and erasure probes",
+      "geometerdb-verify and memory-verify zero-I/O offline receipt, snapshot manifest, and receipt-chain verifiers"
+    ],
+    "exclusions": [
+      "Cold offline database backups and external downstream systems outside the Geometer Memory store are not erased by local key-shredding unless wrapped by the same KMS key lifecycle",
+      "Unmonitored prompt tokens injected into an LLM outside GeometerDB or MemoryEngine recall calls are not attested by ContextReceipts",
+      "Enterprise multi-tenant HTTP/gRPC/SSO server, admin console, and licence tooling are excluded from this Apache-2.0 workspace and live in geometer-enterprise"
+    ]
+  },
+  "target_level": "G4"
+}

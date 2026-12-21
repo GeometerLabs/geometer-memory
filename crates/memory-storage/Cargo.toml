@@ -1,0 +1,40 @@
+# Purpose: Crate manifest for `memory-storage` (proprietary Lorentz storage engine, WAL, mmap segments, compaction, and Lance snapshot manifests over open `geometerdb-storage` envelope crypto).
+# Architectural layer: crates/memory-storage (depends ONLY on `memory-core` and `geometerdb-storage`; zero Zig FFI, zero SQL/HTTP/Tokio; enforces tools/layercheck/rules.json).
+# Provenance: Ported from `semantic/storage/crates/geometer-storage/Cargo.toml` on 2026-12-07.
+
+[package]
+name = "memory-storage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "Pure-Rust Lorentz c=1.0 storage engine, WAL, mmap segments, physical erasure compaction, and columnar snapshot manifests layered over open geometerdb-storage envelope crypto."
+
+[dependencies]
+geometerdb-storage = { workspace = true }
+memory-core = { workspace = true }
+
+# Pure-Rust crypto & encoding
+aes-gcm = { workspace = true }
+hkdf = { workspace = true }
+hmac = { workspace = true }
+sha2 = { workspace = true }
+zeroize = { workspace = true }
+subtle = { workspace = true }
+hex = { workspace = true }
+base64 = { workspace = true }
+crc32fast = { workspace = true }
+getrandom = { workspace = true }
+
+# Storage & utilities
+bitvec = { workspace = true }
+memmap2 = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+parking_lot = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

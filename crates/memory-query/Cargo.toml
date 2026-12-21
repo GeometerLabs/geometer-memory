@@ -1,0 +1,38 @@
+# Purpose: Crate manifest for `memory-query` (unified 4-stage query planner, guarded write/block/experience/erasure engine, and hyperbolic/ETC geometry operators).
+# Architectural layer: crates/memory-query (depends ONLY on `memory-core`, `memory-storage`, `memory-index`, `memory-store-sql`; zero axum/tonic/prost/server/CLI; enforces tools/layercheck/rules.json).
+# Provenance: Ported from `semantic/query/crates/geometer-query/Cargo.toml` on 2026-12-07.
+# Modifications: Removed `tonic`, `prost`, `axum`, and Zig FFI dependencies; added `memory-core`, `memory-storage`, `memory-index`, `memory-store-sql`, and pure-Rust Ed25519/HKDF/HMAC/SHA-256 signing and envelope wiring.
+
+[package]
+name = "memory-query"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "Unified 4-stage retrieval planner, guarded write/block/experience/erasure engine, and hyperbolic/ETC hierarchy operators for Geometer Memory."
+
+[dependencies]
+# Internal workspace crates (strictly obeys tools/layercheck/rules.json)
+geometerdb-query = { workspace = true }
+memory-core = { workspace = true }
+memory-storage = { workspace = true }
+memory-index = { workspace = true }
+memory-store-sql = { workspace = true }
+
+# Pure-Rust crypto & encoding
+ed25519-dalek = { workspace = true }
+sha2 = { workspace = true }
+hmac = { workspace = true }
+hkdf = { workspace = true }
+hex = { workspace = true }
+
+# Serialization & core utilities
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+parking_lot = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
