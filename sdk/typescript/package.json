@@ -1,13 +1,18 @@
 {
-  "name": "geometerdb",
-  "version": "0.1.0",
-  "description": "Local agent memory, scoped facts, guarded actions and signed receipts",
+  "name": "@geometer/memory",
+  "version": "0.2.0",
+  "description": "TypeScript/Node.js SDK for Geometer Memory & GeometerDB — epistemic agent memory, policy-pinned tool guards, verifiable erasure, and signed receipts",
   "author": "Geometer Labs",
-  "homepage": "https://memory.geometer.dev/db",
-  "bugs": "https://github.com/GeometerLabs/geometerdb/issues",
+  "homepage": "https://memory.geometer.dev",
+  "bugs": {
+    "url": "https://github.com/GeometerLabs/geometer-memory/issues"
+  },
   "license": "Apache-2.0",
   "keywords": [
     "ai-agents",
+    "agent-memory",
+    "geometer",
+    "geometerdb",
     "database",
     "mcp",
     "policy",
@@ -18,21 +23,40 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/GeometerLabs/geometerdb.git"
+    "url": "git+https://github.com/GeometerLabs/geometer-memory.git",
+    "directory": "sdk/typescript"
   },
   "publishConfig": {
     "access": "public"
   },
   "type": "module",
-  "exports": { ".": { "types": "./geometerdb.d.mts", "import": "./geometerdb.mjs" } },
+  "exports": {
+    ".": {
+      "types": "./geometerdb.d.mts",
+      "import": "./geometerdb.mjs"
+    },
+    "./local": {
+      "types": "./local.d.mts",
+      "import": "./local.mjs"
+    }
+  },
   "types": "./geometerdb.d.mts",
-  "bin": { "geometerdb": "./cli.mjs" },
-  "files": ["geometerdb.mjs", "geometerdb.d.mts", "local.d.mts", "local.mjs", "cli.mjs"],
-  "engines": { "node": ">=18" },
-  "optionalDependencies": {
-    "@geometer/geometerdb-cli-linux-x64": "0.1.0",
-    "@geometer/geometerdb-cli-linux-arm64": "0.1.0",
-    "@geometer/geometerdb-cli-darwin-arm64": "0.1.0",
-    "@geometer/geometerdb-cli-darwin-x64": "0.1.0"
+  "bin": {
+    "geometer-memory": "./cli.mjs",
+    "geometerdb": "./cli.mjs"
+  },
+  "files": [
+    "geometerdb.mjs",
+    "geometerdb.d.mts",
+    "local.d.mts",
+    "local.mjs",
+    "cli.mjs",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test_*.mjs"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

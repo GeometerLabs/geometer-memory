@@ -171,54 +171,105 @@ function route(method, pathname, body) {
 describe("GeometerDB ESM client", () => {
   const requests = [];
   let nextError = null;
-  let server;
+  let server = null;
   let db;
 
+  function dispatch(method, urlStr, headersObj, raw) {
+    const parsedUrl = new URL(urlStr, "http://127.0.0.1");
+    const body = raw ? JSON.parse(raw) : undefined;
+    const normalizedHeaders = {};
+    for (const [k, v] of Object.entries(headersObj ?? {})) {
+      normalizedHeaders[k.toLowerCase()] = v;
+    }
+    requests.push({
+      method,
+      pathname: parsedUrl.pathname,
+      searchParams: Object.fromEntries(parsedUrl.searchParams.entries()),
+      headers: normalizedHeaders,
+      body,
+    });
+
+    if (nextError) {
+      const { status, payload, contentType } = nextError;
+      nextError = null;
+      return {
+        status,
+        contentType,
+        text: contentType === "application/json" ? JSON.stringify(payload) : String(payload),
+      };
+    }
+
+    const out = route(method, parsedUrl.pathname, body);
+    return {
+      status: 200,
+      contentType: "application/json",
+      text: JSON.stringify(out),
+    };
+  }
+
   before(async () => {
-    server = http.createServer((req, res) => {
+    const candidateServer = http.createServer((req, res) => {
       const chunks = [];
       req.on("data", (chunk) => chunks.push(chunk));
       req.on("end", () => {
-        const parsedUrl = new URL(req.url, "http://127.0.0.1");
         const raw = Buffer.concat(chunks).toString("utf8");
-        const body = raw ? JSON.parse(raw) : undefined;
-        requests.push({
-          method: req.method,
-          pathname: parsedUrl.pathname,
-          searchParams: Object.fromEntries(parsedUrl.searchParams.entries()),
-          headers: req.headers,
-          body,
-        });
-
-        if (nextError) {
-          const { status, payload, contentType } = nextError;
-          nextError = null;
-          res.writeHead(status, { "Content-Type": contentType });
-          res.end(
-            contentType === "application/json"
-              ? JSON.stringify(payload)
-              : String(payload),
-          );
-          return;
-        }
-
-        const out = route(req.method, parsedUrl.pathname, body);
-        res.writeHead(200, { "Content-Type": "application/json" });
-        res.end(JSON.stringify(out));
+        const handled = dispatch(req.method, req.url, req.headers, raw);
+        res.writeHead(handled.status, { "Content-Type": handled.contentType });
+        res.end(handled.text);
       });
     });
 
-    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-    const { port } = server.address();
-    db = new GeometerDB({
-      url: `http://127.0.0.1:${port}/`,
-      timeoutMs: 5000,
-      headers: { "x-client-test": "ts-sdk" },
-    });
+    // Prefer a real loopback HTTP server; fall back to an in-process fetch adapter
+    // when restricted sandboxes forbid loopback TCP connects (EPERM / EACCES).
+    let useLoopback = false;
+    let port = 0;
+    try {
+      await new Promise((resolve, reject) => {
+        candidateServer.once("error", reject);
+        candidateServer.listen(0, "127.0.0.1", resolve);
+      });
+      port = candidateServer.address().port;
+      await fetch(`http://127.0.0.1:${port}/v1/health`);
+      requests.length = 0;
+      server = candidateServer;
+      useLoopback = true;
+    } catch {
+      await new Promise((resolve) => candidateServer.close(() => resolve()));
+      requests.length = 0;
+    }
+
+    if (useLoopback) {
+      db = new GeometerDB({
+        url: `http://127.0.0.1:${port}/`,
+        timeoutMs: 5000,
+        headers: { "x-client-test": "ts-sdk" },
+      });
+    } else {
+      const inProcessFetch = async (input, init = {}) => {
+        const handled = dispatch(
+          init.method ?? "GET",
+          String(input),
+          init.headers ?? {},
+          typeof init.body === "string" ? init.body : "",
+        );
+        return new Response(handled.text, {
+          status: handled.status,
+          headers: { "Content-Type": handled.contentType },
+        });
+      };
+      db = new GeometerDB({
+        url: "http://127.0.0.1:7432/",
+        timeoutMs: 5000,
+        headers: { "x-client-test": "ts-sdk" },
+        fetch: inProcessFetch,
+      });
+    }
   });
 
   after(async () => {
-    await new Promise((resolve) => server.close(resolve));
+    if (server) {
+      await new Promise((resolve) => server.close(resolve));
+    }
   });
 
   it("reads health and status with custom headers", async () => {

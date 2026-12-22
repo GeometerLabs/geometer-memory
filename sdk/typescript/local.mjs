@@ -1,21 +1,72 @@
 // Loaded only by GeometerDB.local() and the CLI shim, never by the browser client.
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
+import { accessSync, constants, mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-export function binary(allowPath = true) {
-  if (process.env.GEOMETERDB_BIN) return process.env.GEOMETERDB_BIN;
+const CLI_SHIM_REALPATH = (() => {
   try {
-    return createRequire(import.meta.url).resolve(
-      `@geometer/geometerdb-cli-${process.platform}-${process.arch}/geometerdb`,
-    );
-  } catch (err) {
-    if (allowPath) return "geometerdb";
-    throw new Error("Missing native GeometerDB CLI. Install optional dependencies or set GEOMETERDB_BIN.", { cause: err });
+    return realpathSync(fileURLToPath(new URL("./cli.mjs", import.meta.url)));
+  } catch {
+    return fileURLToPath(new URL("./cli.mjs", import.meta.url));
   }
+})();
+
+function findNativeOnPath() {
+  const pathEnv = process.env.PATH ?? "";
+  const candidates = process.platform === "win32" ? ["geometerdb.exe", "geometerdb"] : ["geometerdb"];
+  for (const dir of pathEnv.split(delimiter)) {
+    if (!dir) continue;
+    for (const name of candidates) {
+      const full = join(dir, name);
+      try {
+        accessSync(full, constants.X_OK);
+        if (realpathSync(full) === CLI_SHIM_REALPATH) continue;
+        return full;
+      } catch {
+        // Not executable or does not exist in this PATH entry.
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Resolve the native `geometerdb` CLI binary path.
+ *
+ * Resolution order:
+ * 1. `GEOMETER_MEMORY_BIN` or `GEOMETERDB_BIN` environment variable.
+ * 2. Optional prebuilt platform binary package (`@geometer/memory-cli-*` or legacy `@geometer/geometerdb-cli-*`) if installed.
+ * 3. A native `geometerdb` binary on `PATH` (skipping this package's own `cli.mjs` shim to prevent recursion).
+ * 4. If `allowPath` is true (used by `GeometerDB.local()`), fall back to `"geometerdb"`.
+ */
+export function binary(allowPath = true) {
+  const override = process.env.GEOMETER_MEMORY_BIN || process.env.GEOMETERDB_BIN;
+  if (override) return override;
+
+  const require = createRequire(import.meta.url);
+  const platformPkgSuffix = `${process.platform}-${process.arch}/geometerdb`;
+  for (const prefix of ["@geometer/memory-cli-", "@geometer/geometerdb-cli-"]) {
+    try {
+      return require.resolve(`${prefix}${platformPkgSuffix}`);
+    } catch {
+      // Optional native binary package not installed; continue resolution.
+    }
+  }
+
+  const fromPath = findNativeOnPath();
+  if (fromPath) return fromPath;
+  if (allowPath) return "geometerdb";
+
+  throw new Error(
+    "Missing native Geometer Memory (`geometerdb`) CLI binary. " +
+      "Install it from https://github.com/GeometerLabs/geometer-memory/releases " +
+      "(or `cargo install --locked --path crates/geometerdb-cli`) and ensure `geometerdb` is on PATH, " +
+      "or set GEOMETER_MEMORY_BIN / GEOMETERDB_BIN.",
+  );
 }
 
 export async function start(path, command = binary()) {

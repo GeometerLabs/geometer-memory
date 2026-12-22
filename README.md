@@ -34,10 +34,12 @@ with GeometerDB.local() as db:
 
 Run directly from a checkout: `PYTHONPATH=sdk/python python3 examples/python_agent.py`.
 
-### TypeScript / JavaScript (`sdk/typescript`)
+### TypeScript / JavaScript (`@geometer/memory` — `sdk/typescript`)
+
+Install via npm (`npm install @geometer/memory`; see [sdk/typescript/README.md](sdk/typescript/README.md) including migration from legacy unscoped `geometerdb`), or import directly from a checkout:
 
 ```ts
-import { GeometerDB } from "./sdk/typescript/geometerdb.mjs";
+import { GeometerDB } from "@geometer/memory";
 
 const db = await GeometerDB.local();
 try {
@@ -159,7 +161,7 @@ cargo run -p memory-verify -- --help
 | `crates/memory-index` | RLNG radial-layered navigable graph index & filter-aware hyperbolic traversal layered over `geometerdb-index` |
 | `crates/memory-query` | Unified 4-stage retrieval planner, Guarded Memory Blocks, hyperbolic/ETC hierarchy operators, and `MemoryEngine` |
 | `sdk/python` | Python SDK with `@db.guard(...)` decorator and local process lifecycle |
-| `sdk/typescript` | TypeScript / Node.js SDK with `db.guard(...)` wrapper |
+| `sdk/typescript` | `@geometer/memory` TypeScript / Node.js ESM SDK with `db.guard(...)` wrapper ([README](sdk/typescript/README.md)) |
 | `python/geomem` | Clean-room Python 3.12+ taxonomy compiler (Sarkar/Lorentz ETC), single-pass extractor, 5-tier grounder, structural validators, and migration importers (`geomem`) |
 | `scenarios/` | Headless zero-dependency Python 3 end-to-end verification suite (`run_scenarios.py`) covering poisoning, self-edit attacks, PPR isolation, bitemporal replay, erasure, and privacy-mode checks |
 | `bench/` | Reproducible benchmarks: `bench/db/scoped-read/` (SQLite WAL & PostgreSQL RLS scoped-read results) and `bench/memory/poison-suite/` (poisoning, multi-hop PPR, bitemporal & erasure suite) |

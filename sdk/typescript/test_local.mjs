@@ -1,8 +1,47 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { GeometerDB, ToolAborted, ToolUncertain } from "./geometerdb.mjs";
+import { binary } from "./local.mjs";
 
-test("local guard checks values, refuses retries and records timeouts", {skip: !process.env.GEOMETERDB_BIN}, async () => {
+test("binary() honors GEOMETER_MEMORY_BIN and GEOMETERDB_BIN and avoids self-shim recursion", () => {
+  const savedMem = process.env.GEOMETER_MEMORY_BIN;
+  const savedDb = process.env.GEOMETERDB_BIN;
+  const savedPath = process.env.PATH;
+  try {
+    process.env.GEOMETER_MEMORY_BIN = "/opt/custom/geometer-memory-bin";
+    process.env.GEOMETERDB_BIN = "/opt/custom/geometerdb-bin";
+    assert.equal(binary(false), "/opt/custom/geometer-memory-bin");
+
+    delete process.env.GEOMETER_MEMORY_BIN;
+    assert.equal(binary(false), "/opt/custom/geometerdb-bin");
+
+    delete process.env.GEOMETERDB_BIN;
+    process.env.PATH = "";
+    assert.equal(binary(true), "geometerdb");
+    assert.throws(() => binary(false), /GEOMETER_MEMORY_BIN/);
+  } finally {
+    if (savedMem === undefined) delete process.env.GEOMETER_MEMORY_BIN;
+    else process.env.GEOMETER_MEMORY_BIN = savedMem;
+    if (savedDb === undefined) delete process.env.GEOMETERDB_BIN;
+    else process.env.GEOMETERDB_BIN = savedDb;
+    if (savedPath === undefined) delete process.env.PATH;
+    else process.env.PATH = savedPath;
+  }
+});
+
+test("cli.mjs reports a clean error when no native binary is installed", () => {
+  const cliPath = fileURLToPath(new URL("./cli.mjs", import.meta.url));
+  const env = { ...process.env, PATH: "" };
+  delete env.GEOMETER_MEMORY_BIN;
+  delete env.GEOMETERDB_BIN;
+  const res = spawnSync(process.execPath, [cliPath, "--version"], { env, encoding: "utf8" });
+  assert.equal(res.status, 1);
+  assert.match(res.stderr, /Missing native Geometer Memory/);
+});
+
+test("local guard checks values, refuses retries and records timeouts", {skip: !process.env.GEOMETERDB_BIN && !process.env.GEOMETER_MEMORY_BIN}, async () => {
   const db = await GeometerDB.local();
   try {
     await db.set("limit",5000);
