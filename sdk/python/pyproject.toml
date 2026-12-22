@@ -3,18 +3,19 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "geometerdb"
-version = "0.1.0"
-description = "Local agent memory, scoped facts, guarded actions and signed receipts"
+name = "geometer-memory"
+version = "0.2.0"
+description = "Geometer Memory Python SDK: local agent memory, scoped facts, policy provenance, guarded actions, and signed receipts"
+readme = "README.md"
 authors = [{ name = "Geometer Labs" }]
 license = "Apache-2.0"
 requires-python = ">=3.9"
 
 [project.urls]
-Homepage = "https://memory.geometer.dev/db"
-Documentation = "https://docs.geometer.dev/memory/geometerdb/"
-Source = "https://github.com/GeometerLabs/geometerdb"
-Changelog = "https://github.com/GeometerLabs/geometerdb/blob/main/CHANGELOG.md"
+Homepage = "https://memory.geometer.dev"
+Documentation = "https://docs.geometer.dev/memory/"
+Source = "https://github.com/GeometerLabs/geometer-memory"
+Issues = "https://github.com/GeometerLabs/geometer-memory/issues"
 
 [tool.setuptools]
-py-modules = ["geometerdb"]
+py-modules = ["geometer_memory", "geometerdb"]
