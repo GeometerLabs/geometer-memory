@@ -154,7 +154,7 @@ cargo run -p memory-verify -- --help
 | `crates/geometerdb-query` | Scoped recall planner, durable `prepare_action` / `commit_action` / `reconcile_action`, task proposals, and 7-table erasure |
 | `crates/geometerdb` | Ergonomic top-level Rust facade (`geometerdb::prelude::*`) |
 | `crates/geometerdb-cli` | `geometerdb` developer CLI (`demo`, `serve`, `mcp`, `test`, `bench`) |
-| `crates/memory-core` | Epistemic memory kernel re-exporting `geometerdb-core` + `guard`, `poison` detector, `privacy` (`gtv1.` / sealed attestation validation), and `setup_draft` |
+| `crates/memory-core` | Epistemic memory kernel re-exporting `geometerdb-core` + `guard`, `poison` detector, `bracket` (phenomenological bracketing & outlier-preserving lived-friction extractor), `privacy` (`gtv1.` / sealed attestation validation), and `setup_draft` |
 | `crates/memory-verify` | Standalone zero-I/O offline verifier wrapping `geometerdb-verify` with privacy-mode policy checks (CLI + WASM) |
 | `crates/memory-storage` | Pure-Rust Lorentz `c=1.0` storage engine, WAL, mmap segments, physical erasure compaction, and columnar snapshot manifests |
 | `crates/memory-store-sql` | Privacy-mode and Vault blind-index SQL tables layered over `geometerdb-sql` |
