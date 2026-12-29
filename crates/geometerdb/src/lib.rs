@@ -63,6 +63,12 @@ pub struct Fact {
     pub valid_from_ms: i64,
     pub valid_until_ms: i64,
     pub recorded_at_ms: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plane: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub authority_rank: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provenance_hash: Option<String>,
 }
 
 /// Output of [`AskBuilder::run`]: authorized facts paired with their Ed25519-signed

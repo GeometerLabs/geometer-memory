@@ -113,6 +113,9 @@ class Fact:
     valid_from_ms: Optional[int] = None
     valid_until_ms: Optional[int] = None
     recorded_at_ms: Optional[int] = None
+    plane: Optional[str] = None
+    authority_rank: Optional[int] = None
+    provenance_hash: Optional[str] = None
     raw: dict[str, Any] = field(default_factory=dict, repr=False)
 
     @classmethod
@@ -128,6 +131,9 @@ class Fact:
             valid_from_ms=data.get("valid_from_ms"),
             valid_until_ms=data.get("valid_until_ms"),
             recorded_at_ms=data.get("recorded_at_ms"),
+            plane=data.get("plane") or data.get("epistemic_plane"),
+            authority_rank=data.get("authority_rank"),
+            provenance_hash=data.get("provenance_hash"),
             raw=dict(data),
         )
 
@@ -606,6 +612,8 @@ class GeometerDB:
         customer: Optional[str] = None,
         branch: Optional[str] = None,
         top_k: Optional[int] = None,
+        planes: Optional[Sequence[str]] = None,
+        min_authority: Optional[Union[int, str]] = None,
     ) -> AskResult:
         """POST /v1/ask — Execute a policy-scoped read and return facts + signed receipt."""
         body = _compact(
@@ -615,6 +623,8 @@ class GeometerDB:
                 "customer": customer,
                 "branch": branch,
                 "top_k": top_k,
+                "planes": list(planes) if planes is not None else None,
+                "min_authority": min_authority,
             }
         )
         return AskResult.from_dict(self._request("POST", "/v1/ask", payload=body))
@@ -738,6 +748,7 @@ class GeometerDB:
         customer: Optional[str] = None,
         branch: Optional[str] = None,
         official: Optional[bool] = None,
+        plane: Optional[str] = None,
     ) -> ProposalResult:
         """POST /v1/propose — Submit a guarded write proposal (merged or quarantined)."""
         body = _compact(
@@ -750,6 +761,7 @@ class GeometerDB:
                 "customer": customer,
                 "branch": branch,
                 "official": official,
+                "plane": plane,
             }
         )
         return ProposalResult.from_dict(

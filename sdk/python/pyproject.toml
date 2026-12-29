@@ -18,4 +18,4 @@ Source = "https://github.com/GeometerLabs/geometer-memory"
 Issues = "https://github.com/GeometerLabs/geometer-memory/issues"
 
 [tool.setuptools]
-py-modules = ["geometer_memory", "geometerdb"]
+py-modules = ["geometer_memory", "geometer_langgraph", "geometerdb"]

@@ -916,6 +916,11 @@ pub fn stored_fact_to_fact(fact: StoredFact, skeleton: Option<&TaxonomySkeleton>
     let official =
         fact.plane == EpistemicPlane::World && fact.authority_tier >= AuthorityTier::HumanApproved;
     let branch = resolve_branch_name(fact.branch_prefix_hex.as_deref(), skeleton);
+    let provenance_hash = fact
+        .episode_sha256
+        .clone()
+        .filter(|s| !s.is_empty())
+        .or_else(|| Some(fact.fact_digest.clone()));
     Fact {
         fact_id: fact.fact_id,
         entity: fact.entity_id,
@@ -927,6 +932,9 @@ pub fn stored_fact_to_fact(fact: StoredFact, skeleton: Option<&TaxonomySkeleton>
         valid_from_ms: fact.valid_from,
         valid_until_ms: fact.valid_to,
         recorded_at_ms: fact.recorded_at,
+        plane: Some(fact.plane.as_str().to_string()),
+        authority_rank: Some(fact.authority_tier.rank()),
+        provenance_hash,
     }
 }
 
@@ -934,6 +942,11 @@ pub(crate) fn recall_hit_to_fact(hit: RecallHit, skeleton: Option<&TaxonomySkele
     let official =
         hit.plane == EpistemicPlane::World && hit.authority_tier >= AuthorityTier::HumanApproved;
     let branch = resolve_branch_name(hit.branch_prefix_hex.as_deref(), skeleton);
+    let provenance_hash = hit
+        .episode_sha256
+        .clone()
+        .filter(|s| !s.is_empty())
+        .or_else(|| Some(hit.fact_digest.clone()));
     Fact {
         fact_id: hit.fact_id,
         entity: hit.entity_id,
@@ -945,6 +958,9 @@ pub(crate) fn recall_hit_to_fact(hit: RecallHit, skeleton: Option<&TaxonomySkele
         valid_from_ms: hit.valid_from,
         valid_until_ms: hit.valid_to,
         recorded_at_ms: hit.recorded_at,
+        plane: Some(hit.plane.as_str().to_string()),
+        authority_rank: Some(hit.authority_tier.rank()),
+        provenance_hash,
     }
 }
 

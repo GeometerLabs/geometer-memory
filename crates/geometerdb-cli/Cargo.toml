@@ -14,6 +14,10 @@ description = "Developer-friendly CLI, billing-credit demo seeder, and Phase 1 s
 name = "geometerdb"
 path = "src/main.rs"
 
+[[bin]]
+name = "geomem-mcp"
+path = "src/bin/geomem_mcp.rs"
+
 [dependencies]
 geometerdb = { workspace = true }
 geometerdb-core = { workspace = true }

@@ -1,6 +1,6 @@
 # `@geometer/memory`
 
-Zero-dependency TypeScript & Node.js ESM SDK for **Geometer Memory** and **GeometerDB** — epistemic agent memory, policy-pinned tool guards, verifiable DPDP/GDPR erasure, and offline-verifiable `Ed25519` receipts.
+Zero-dependency TypeScript & Node.js ESM SDK for **Geometer Memory** and **GeometerDB** — epistemic agent memory, policy-pinned tool guards, Vercel AI SDK tools & middleware, standalone `geomem-mcp` shim, verifiable DPDP/GDPR erasure, and offline-verifiable `Ed25519` receipts.
 
 - **Homepage:** <https://memory.geometer.dev>
 - **Repository:** <https://github.com/GeometerLabs/geometer-memory>
@@ -44,6 +44,57 @@ try {
 }
 ```
 
+### Vercel AI SDK Integration (`@geometer/memory/vercel-ai`)
+
+Zero-dependency tools and `LanguageModelV1`/`V2` middleware enforcing **remembering ≠ permission to act**, epistemic write guards, bounded provenance-tagged injection, cross-user / expired fact filtering, and signed `ContextReceipt` callbacks:
+
+```ts
+import { GeometerDB } from "@geometer/memory";
+import {
+  createGeometerMemoryMiddleware,
+  createGeometerMemoryTools,
+} from "@geometer/memory/vercel-ai";
+
+const db = new GeometerDB({
+  url: "http://127.0.0.1:7432",
+  token: process.env.GEOMETERDB_TOKEN,
+});
+
+const memoryTools = createGeometerMemoryTools(db, {
+  agentId: "support_bot",
+  userId: "cust_418",
+  namespace: "india_retail",
+  onContextReceipt: (receipt, meta) => {
+    console.log("Signed recall receipt:", meta.tool, receipt);
+  },
+});
+
+const memoryMiddleware = createGeometerMemoryMiddleware(db, {
+  agentId: "support_bot",
+  userId: "cust_418",
+  namespace: "india_retail",
+  maxContextChars: 4000,
+  onContextReceipt: (receipt, meta) => {
+    console.log("Injected facts:", meta.injectedFactIds, receipt);
+  },
+});
+```
+
+### Standalone MCP Server (`geomem-mcp`)
+
+Configure Claude Desktop, Claude Code, Cursor, or Antigravity to spawn `geomem-mcp` directly:
+
+```json
+{
+  "mcpServers": {
+    "geometer-memory": {
+      "command": "geomem-mcp",
+      "args": ["--db", "./geometer.db", "--agent", "support_bot"]
+    }
+  }
+}
+```
+
 ### Remote HTTP Mode
 
 Connect to any running `geometerdb serve` instance without needing a local binary:
@@ -67,13 +118,14 @@ console.log(status.active_facts, status.snapshot_root);
 | Entry Point | Purpose |
 | --- | --- |
 | `@geometer/memory` | `GeometerDB`, `GeometerDBError`, `ToolAborted`, `ToolUncertain`, and full TypeScript definitions |
-| `@geometer/memory/local` | Node-only local process launcher (`start`, `binary`) |
+| `@geometer/memory/local` | Node-only local process launcher (`start`, `binary`, `mcpCommand`) |
+| `@geometer/memory/vercel-ai` | Zero-dependency Vercel AI SDK tools (`createGeometerMemoryTools`) and middleware (`createGeometerMemoryMiddleware`) |
 
-This package also exposes `geometer-memory` and the backwards-compatible `geometerdb` CLI shim (`bin`), which delegate to your installed native `geometerdb` binary:
+This package exposes `geomem-mcp`, `geometer-memory`, and the backwards-compatible `geometerdb` CLI shims (`bin`), which delegate to your installed native `geomem-mcp` / `geometerdb` binary:
 
 - Install from GitHub Releases: <https://github.com/GeometerLabs/geometer-memory/releases>
 - Or build from source: `cargo install --locked --path crates/geometerdb-cli`
-- Or override explicitly with `GEOMETER_MEMORY_BIN=/path/to/geometerdb` (or legacy `GEOMETERDB_BIN`)
+- Or override explicitly with `GEOMEM_MCP_BIN`, `GEOMETER_MEMORY_BIN`, or `GEOMETERDB_BIN`
 
 ---
 

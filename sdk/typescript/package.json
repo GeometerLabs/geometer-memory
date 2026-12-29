@@ -38,18 +38,25 @@
     "./local": {
       "types": "./local.d.mts",
       "import": "./local.mjs"
+    },
+    "./vercel-ai": {
+      "types": "./vercel_ai.d.mts",
+      "import": "./vercel_ai.mjs"
     }
   },
   "types": "./geometerdb.d.mts",
   "bin": {
     "geometer-memory": "./cli.mjs",
-    "geometerdb": "./cli.mjs"
+    "geometerdb": "./cli.mjs",
+    "geomem-mcp": "./cli.mjs"
   },
   "files": [
     "geometerdb.mjs",
     "geometerdb.d.mts",
     "local.d.mts",
     "local.mjs",
+    "vercel_ai.mjs",
+    "vercel_ai.d.mts",
     "cli.mjs",
     "README.md"
   ],

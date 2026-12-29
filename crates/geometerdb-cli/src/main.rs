@@ -4,14 +4,7 @@
 //          and the Phase 1 scoped-read benchmark runner.
 // Architectural layer: crates/geometerdb-cli (binary entry point).
 
-mod bench_scoped;
-mod demo;
-mod mcp;
-mod serve;
-mod showcase;
-mod workbench;
-mod starters;
-mod scenarios;
+use geometerdb_cli::{bench_scoped, demo, mcp, scenarios, serve, showcase, starters};
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -38,11 +31,11 @@ use geometerdb_verify::{
 };
 use serde_json::Value;
 
-use crate::bench_scoped::{
+use bench_scoped::{
     format_markdown_report, format_postgres_markdown_report, run_postgres_scoped_read_benchmark,
     run_scoped_read_benchmark, BenchConfig,
 };
-use crate::demo::{
+use demo::{
     build_principal_context_allowing_revoked, build_principal_context_from_store,
     load_or_create_signing_key, now_unix_ms, seed_billing_credit_demo, DEMO_TENANT_ID,
 };

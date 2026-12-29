@@ -8,6 +8,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use geometerdb::{GeometerDb, QueryError};
+use geometerdb_core::authority::AuthorityTier;
+use geometerdb_core::epistemic::EpistemicPlane;
 use serde::Deserialize;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -37,13 +39,13 @@ pub struct ServerState {
 
 /// An agent identity is assigned by the local operator, never by a tool argument.
 #[derive(Clone, Copy)]
-pub(super) enum Principal<'a> {
+pub(crate) enum Principal<'a> {
     Admin,
     Agent(&'a str),
 }
 
 impl<'a> Principal<'a> {
-    pub(super) fn agent(id: &'a str) -> Result<Self, String> {
+    pub(crate) fn agent(id: &'a str) -> Result<Self, String> {
         if id.trim().is_empty() || id.trim() != id || id.chars().any(char::is_control) {
             return Err("Provide a nonempty --agent without surrounding whitespace".to_string());
         }
@@ -649,6 +651,10 @@ struct AskReq {
     branch: Option<String>,
     #[serde(default)]
     top_k: Option<usize>,
+    #[serde(default)]
+    planes: Option<Vec<String>>,
+    #[serde(default)]
+    min_authority: Option<Value>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -739,6 +745,8 @@ struct ProposeReq {
     branch: Option<String>,
     #[serde(default)]
     official: Option<bool>,
+    #[serde(default)]
+    plane: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -771,14 +779,14 @@ struct VerifyReq {
 /// These three operations are shared by the local agent HTTP and MCP profiles.
 /// All outcome reports and unscoped reads require an explicitly trusted operator.
 #[derive(Clone, Copy)]
-pub(super) enum ScopedCall {
+pub(crate) enum ScopedCall {
     Ask,
     Check,
     Propose,
 }
 
 impl ScopedCall {
-    pub(super) fn run(
+    pub(crate) fn run(
         self,
         db: &GeometerDb,
         principal: Principal<'_>,
@@ -1080,6 +1088,41 @@ fn handle_revoke(state: &ServerState, body: &[u8]) -> HttpResponse {
     }
 }
 
+fn parse_plane_name(raw: &str) -> Result<EpistemicPlane, String> {
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "world" => Ok(EpistemicPlane::World),
+        "experience" => Ok(EpistemicPlane::Experience),
+        "observation" => Ok(EpistemicPlane::Observation),
+        "opinion" => Ok(EpistemicPlane::Opinion),
+        other => Err(format!(
+            "Unsupported epistemic plane '{other}'. Expected 'world', 'experience', 'observation', or 'opinion'."
+        )),
+    }
+}
+
+fn parse_authority_tier(val: &Value) -> Result<AuthorityTier, String> {
+    if let Some(rank) = val.as_u64() {
+        if rank <= 4 {
+            return AuthorityTier::from_rank(rank as u8)
+                .ok_or_else(|| format!("Invalid authority rank '{rank}'"));
+        }
+        return Err(format!(
+            "Invalid authority rank '{rank}'. Expected 0..=4."
+        ));
+    }
+    if let Some(s) = val.as_str() {
+        return match s.trim().to_ascii_lowercase().as_str() {
+            "user_claim" | "0" => Ok(AuthorityTier::UserClaim),
+            "extracted_proposed" | "1" => Ok(AuthorityTier::ExtractedProposed),
+            "deterministic_rule" | "2" => Ok(AuthorityTier::DeterministicRule),
+            "human_approved" | "3" => Ok(AuthorityTier::HumanApproved),
+            "supplied" | "4" => Ok(AuthorityTier::Supplied),
+            other => Err(format!("Unsupported min_authority '{other}'.")),
+        };
+    }
+    Err("min_authority must be an integer 0..=4 or tier name".to_string())
+}
+
 fn handle_ask(db: &GeometerDb, body: &[u8]) -> HttpResponse {
     let input: AskReq = match parse_json_body(body) {
         Ok(v) => v,
@@ -1104,6 +1147,24 @@ fn handle_ask(db: &GeometerDb, body: &[u8]) -> HttpResponse {
     }
     if let Some(top_k) = input.top_k {
         builder = builder.top_k(top_k.max(1));
+    }
+    if let Some(raw_planes) = input.planes {
+        let mut parsed = Vec::with_capacity(raw_planes.len());
+        for p in raw_planes {
+            match parse_plane_name(&p) {
+                Ok(plane) => parsed.push(plane),
+                Err(msg) => return HttpResponse::error(400, msg),
+            }
+        }
+        if !parsed.is_empty() {
+            builder = builder.planes(parsed);
+        }
+    }
+    if let Some(ref min_auth) = input.min_authority {
+        match parse_authority_tier(min_auth) {
+            Ok(tier) => builder = builder.min_authority(tier),
+            Err(msg) => return HttpResponse::error(400, msg),
+        }
     }
 
     match builder.run() {
@@ -1371,6 +1432,12 @@ fn handle_propose(db: &GeometerDb, body: &[u8]) -> HttpResponse {
     if let Some(branch) = input.branch {
         if !branch.trim().is_empty() {
             builder = builder.in_branch(branch);
+        }
+    }
+    if let Some(ref raw_plane) = input.plane {
+        match parse_plane_name(raw_plane) {
+            Ok(plane) => builder = builder.in_plane(plane),
+            Err(msg) => return HttpResponse::error(400, msg),
         }
     }
     if input.official == Some(true) {

@@ -278,6 +278,12 @@ impl<'a> PutFactBuilder<'a> {
             search_text: self.search_text.clone(),
         };
 
+        let provenance_hash = stored
+            .episode_sha256
+            .clone()
+            .filter(|s| !s.is_empty())
+            .or_else(|| Some(stored.fact_digest.clone()));
+
         self.db
             .engine()
             .insert_fact(&stored, self.search_text.as_deref())?;
@@ -294,6 +300,9 @@ impl<'a> PutFactBuilder<'a> {
             valid_from_ms: valid_from,
             valid_until_ms: valid_to,
             recorded_at_ms: now,
+            plane: Some(self.plane.as_str().to_string()),
+            authority_rank: Some(self.authority_tier.rank()),
+            provenance_hash,
         })
     }
 }
@@ -451,6 +460,8 @@ pub struct AskBuilder<'a> {
     customer: Option<String>,
     branch_id: Option<String>,
     top_k: Option<usize>,
+    planes: Option<Vec<EpistemicPlane>>,
+    min_authority: Option<AuthorityTier>,
     at_ms: Option<i64>,
 }
 
@@ -463,6 +474,8 @@ impl<'a> AskBuilder<'a> {
             customer: None,
             branch_id: None,
             top_k: None,
+            planes: None,
+            min_authority: None,
             at_ms: None,
         }
     }
@@ -494,6 +507,20 @@ impl<'a> AskBuilder<'a> {
         self
     }
 
+    /// Filter recall to specific epistemic planes (defaults to action-grade `[World, Experience, Observation]`).
+    pub fn planes(mut self, planes: Vec<EpistemicPlane>) -> Self {
+        if !planes.is_empty() {
+            self.planes = Some(planes);
+        }
+        self
+    }
+
+    /// Set the minimum authority tier required for recalled facts (defaults to `HumanApproved`).
+    pub fn min_authority(mut self, min_authority: AuthorityTier) -> Self {
+        self.min_authority = Some(min_authority);
+        self
+    }
+
     /// Override the query's `as_of` valid-time timestamp (Unix milliseconds).
     pub fn at(mut self, now_ms: i64) -> Self {
         self.at_ms = Some(now_ms);
@@ -516,6 +543,12 @@ impl<'a> AskBuilder<'a> {
         req.subject_id = self.customer;
         if let Some(k) = self.top_k {
             req.top_k = k;
+        }
+        if let Some(planes) = self.planes {
+            req.planes = planes;
+        }
+        if let Some(min_auth) = self.min_authority {
+            req.min_authority = min_auth;
         }
 
         let resp = self.db.engine().recall(&principal, &req)?;
@@ -1060,6 +1093,22 @@ impl<'a> ProposeBuilder<'a> {
         self
     }
 
+    /// Target a specific epistemic plane (`Observation`, `Experience`, `Opinion`, or `World`).
+    /// Targeting `World` always marks the proposal guarded so it routes to quarantine for human review.
+    pub fn in_plane(mut self, plane: EpistemicPlane) -> Self {
+        self.plane = plane;
+        if plane == EpistemicPlane::World {
+            self.touches_guarded_predicate = true;
+        }
+        self
+    }
+
+    /// Mark this proposal as touching a guarded predicate so it always routes to human review.
+    pub fn guarded(mut self) -> Self {
+        self.touches_guarded_predicate = true;
+        self
+    }
+
     /// Target the authoritative `World` plane with `touches_guarded_predicate = true` so agent
     /// proposals are routed to quarantine for human review rather than silently mutating official
     /// facts.
@@ -1097,13 +1146,18 @@ impl<'a> ProposeBuilder<'a> {
         let branch_prefix_hex = branch.to_hex();
         let tenant_id = self.db.tenant_id();
         let customer = self.customer.or_else(|| principal.effective.subject_scope.clone());
+        let required_op = if self.plane == EpistemicPlane::Experience {
+            Operation::RecordExperience
+        } else {
+            Operation::ProposeMemory
+        };
         let decision = evaluate_acl(&principal, &AclTarget {
             tenant_id: tenant_id.to_string(),
             branch_prefix: Some(branch),
             sensitivity: Sensitivity::CustomerVisible,
             plane: self.plane,
             subject_id: customer.clone(),
-            operation: Operation::ProposeMemory,
+            operation: required_op,
         });
         if !decision.allowed {
             return Err(QueryError::Forbidden("proposal requires an authorized branch".into()));

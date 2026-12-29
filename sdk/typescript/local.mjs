@@ -15,9 +15,10 @@ const CLI_SHIM_REALPATH = (() => {
   }
 })();
 
-function findNativeOnPath() {
+function findNativeOnPath(binBaseName = "geometerdb") {
   const pathEnv = process.env.PATH ?? "";
-  const candidates = process.platform === "win32" ? ["geometerdb.exe", "geometerdb"] : ["geometerdb"];
+  const candidates =
+    process.platform === "win32" ? [`${binBaseName}.exe`, binBaseName] : [binBaseName];
   for (const dir of pathEnv.split(delimiter)) {
     if (!dir) continue;
     for (const name of candidates) {
@@ -32,6 +33,22 @@ function findNativeOnPath() {
     }
   }
   return null;
+}
+
+/**
+ * Resolve the native `geomem-mcp` command invocation (`{ command, prefixArgs }`).
+ * Prefers a dedicated `geomem-mcp` binary when available, falling back cleanly to
+ * `<geometerdb> mcp` so MCP clients work with either single-binary or split installs.
+ */
+export function mcpCommand(allowPath = true) {
+  const mcpOverride = process.env.GEOMEM_MCP_BIN;
+  if (mcpOverride) return { command: mcpOverride, prefixArgs: [] };
+
+  const fromPathMcp = findNativeOnPath("geomem-mcp");
+  if (fromPathMcp) return { command: fromPathMcp, prefixArgs: [] };
+
+  const dbBin = binary(allowPath);
+  return { command: dbBin, prefixArgs: ["mcp"] };
 }
 
 /**

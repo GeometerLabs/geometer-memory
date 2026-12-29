@@ -44,6 +44,9 @@ export interface Fact {
   valid_from_ms?: number | null;
   valid_until_ms?: number | null;
   recorded_at_ms?: number | null;
+  plane?: "world" | "experience" | "observation" | "opinion" | string | null;
+  authority_rank?: number | null;
+  provenance_hash?: string | null;
 }
 
 export interface PutFactInput {
@@ -71,6 +74,8 @@ export interface AskInput {
   customer?: string;
   branch?: string;
   top_k?: number;
+  planes?: Array<"world" | "experience" | "observation" | "opinion">;
+  min_authority?: number | string;
 }
 
 export interface AskResult {
@@ -170,6 +175,7 @@ export interface ProposeWriteInput {
   customer?: string;
   branch?: string;
   official?: boolean;
+  plane?: "world" | "experience" | "observation" | "opinion";
 }
 
 export interface ProposalResult {
