@@ -4,7 +4,7 @@
 
 Please **do not** report security vulnerabilities through public GitHub issues, discussions, or pull requests.
 
-Instead, send a report to **security@geometer.dev** with:
+Instead, send a report to **hello@geometer.dev**, with “Security” in the subject. Include:
 
 - The affected crate(s) and version or commit SHA.
 - A clear description of the issue and the security boundary violated.

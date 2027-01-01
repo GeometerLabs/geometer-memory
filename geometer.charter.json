@@ -6,7 +6,7 @@
   "owner": {
     "role": "Memory Infrastructure Lead",
     "approval_system": "GitHub CODEOWNERS + Signed Charter Review",
-    "contact": "security@geometer.dev"
+    "contact": "hello@geometer.dev"
   },
   "action": {
     "name": "memory.guarded_action_and_erasure",
